@@ -1,5 +1,5 @@
 import type { DataSourceQueryItem } from "@notionhq/custom-blocks/data-sources"
-import { ausText, wuerfle, type Avatar } from "./avatar"
+import { ausText, standard, type Avatar } from "./avatar"
 import { CONFIG } from "./config"
 import type { Abteilung } from "./grundriss"
 
@@ -30,7 +30,7 @@ export interface Person {
   position: string
   ueber: string
   avatar: Avatar
-  /** Selbst gestaltet, nicht aus dem Namen erwürfelt. */
+  /** Selbst gestaltet, nicht die Ausgangsfigur. */
   eigen: boolean
 }
 
@@ -94,7 +94,7 @@ export function teamAus(mitglieder: Mitglied[] | null, zeilen: Zeile[]): Person[
     const name = z?.name || m?.name?.trim() || "Ohne Namen"
     if (verborgen.has(klein(name)) || (m?.name && verborgen.has(klein(m.name)))) return
     if (z && ohne.has(klein(z.mitgliedschaft))) return
-    const ersatz = wuerfle(id)
+    const ersatz = standard(name, id)
     const eigener = z?.avatar ? ausText(z.avatar, ersatz) : null
     personen.push({
       id, zeile: z?.id ?? null, mitglied: !!(m || z?.person), name, bild: m?.bild ?? null,

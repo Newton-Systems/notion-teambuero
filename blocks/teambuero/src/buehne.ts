@@ -5,7 +5,7 @@ import { fleckTextur } from "./bau"
 import { baueFigur, imRollstuhl } from "./figur"
 import { planeBuero, RICHTUNG, WANDHOEHE, Wegenetz, type Abteilung, type Plan } from "./grundriss"
 import { baueKatze, requisiten } from "./requisiten"
-import { farbe, koerperMaterial } from "./stil"
+import { farbe, figurMaterial, koerperMaterial } from "./stil"
 import { lichtUm } from "./tageslicht"
 
 export interface Kopf {
@@ -38,6 +38,7 @@ export class Buehne {
   private readonly szene = new THREE.Scene()
   private readonly kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400)
   private readonly material = koerperMaterial()
+  private readonly figurMaterial = figurMaterial()
   private readonly glas = new THREE.MeshBasicMaterial({ color: "#cfe4ee", transparent: true, opacity: 0.2, depthWrite: false })
   private readonly fleck = fleckTextur()
   private readonly schattenMaterial = new THREE.MeshBasicMaterial({ color: "#1d1210", alphaMap: this.fleck, transparent: true, opacity: 0.42, depthWrite: false })
@@ -155,7 +156,7 @@ export class Buehne {
   }
 
   private stelleAuf(k: Kopf) {
-    const teile = baueFigur(k.avatar, this.material)
+    const teile = baueFigur(k.avatar, this.figurMaterial)
     this.menschen.add(teile.gruppe)
     const s = new THREE.Mesh(this.blob, this.schattenMaterial)
     this.menschen.add(s)
@@ -178,7 +179,7 @@ export class Buehne {
     this.menschen.remove(m.teile.gruppe)
     m.teile.weg()
     this.gehalten.delete(id)
-    const teile = baueFigur(avatar, this.material)
+    const teile = baueFigur(avatar, this.figurMaterial)
     this.menschen.add(teile.gruppe)
     this.alltag!.tausche(id, teile, imRollstuhl(avatar))
     this.alltag!.winke(id)
@@ -745,7 +746,7 @@ export class Buehne {
       if (!e) continue
       const wichtig = m.id === this.gewaehlt || m.id === this.gezeigt
       const zeigeName = (nah || wichtig) && !m.text
-      const p = zeigeName || m.text ? this.aufBild(m.x, (m.teile.leib.position.y + 1.86) * GROESSE, m.z) : null
+      const p = zeigeName || m.text ? this.aufBild(m.x, (m.teile.leib.position.y + 1.78) * GROESSE, m.z) : null
       const lage = p ? `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)` : ""
       if (e.schild.dataset.an !== String(zeigeName)) e.schild.dataset.an = String(zeigeName)
       if (zeigeName) {

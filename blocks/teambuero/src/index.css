@@ -583,24 +583,47 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 12px 0 18px;
+  padding: 12px;
 }
 .modellkopf h3 {
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: var(--glas);
   font-size: 17px;
   font-weight: 650;
 }
 .modellflaeche {
-  flex: 1;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-height: 0;
+  height: 100%;
   cursor: grab;
   touch-action: pan-y;
 }
+.modellzoom {
+  position: absolute;
+  top: 60px;
+  right: 12px;
+  display: grid;
+  gap: 6px;
+}
+.modellkopf .rund,
+.modellzoom .rund,
+.modelltaten .rund {
+  background: var(--glas);
+  box-shadow: 0 0 0 1px var(--linie);
+}
 .modelltaten {
+  position: absolute;
+  inset: auto 0 0;
   display: flex;
   justify-content: center;
   gap: 8px;
   padding: 0 12px 16px;
+  pointer-events: none;
+}
+.modelltaten button {
+  pointer-events: auto;
 }
 .modelltaten .neben {
   background: var(--glas);
@@ -615,16 +638,20 @@ body {
 .reiter {
   display: flex;
   flex: none;
-  gap: 2px;
-  padding: 10px 14px 0;
+  gap: 0;
+  padding: 8px 10px 0;
   overflow-x: auto;
   border-bottom: 1px solid var(--linie);
   scrollbar-width: none;
 }
 .reiter button {
-  flex: none;
-  min-height: 38px;
-  padding: 0 11px;
+  display: grid;
+  flex: 1 0 auto;
+  justify-items: center;
+  gap: 3px;
+  min-width: 56px;
+  padding: 6px 8px 8px;
+  font-size: 12px !important;
   border-bottom: 2px solid transparent;
   color: var(--leise);
   font-weight: 550;
@@ -663,10 +690,119 @@ body {
 .farben button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 0 0 3px var(--blatt), 0 0 0 5px var(--akzent);
 }
+.eigenfarbe {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  background: conic-gradient(#d9574a, #dba93a, #6fa05c, #3f8a94, #5b6fb5, #b0629c, #d9574a);
+  cursor: pointer;
+}
+.eigenfarbe[data-an] {
+  background: var(--f);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 0 0 3px var(--blatt), 0 0 0 5px var(--akzent);
+}
+.eigenfarbe .zeichen {
+  width: 18px;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.5));
+  pointer-events: none;
+}
+.eigenfarbe input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.eigenfarbe:focus-within {
+  outline: 2px solid var(--akzent);
+  outline-offset: 3px;
+}
+.ruecksetzen {
+  float: right;
+  color: var(--leise);
+  font-size: 12.5px !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.schieber {
+  display: grid;
+  grid-template-columns: minmax(84px, 26%) 1fr;
+  align-items: center;
+  column-gap: 12px;
+  padding: 9px 0 3px;
+  font-size: 13.5px;
+}
+.kacheln + .schieber {
+  margin-top: 10px;
+}
+.schieber input {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  appearance: none;
+  touch-action: pan-y;
+}
+.schieber input:active {
+  cursor: grabbing;
+}
+.schieber input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent calc(var(--m) - 1px), var(--leise) calc(var(--m) - 1px), var(--leise) calc(var(--m) + 1px), transparent calc(var(--m) + 1px)), linear-gradient(90deg, var(--akzent) var(--w), var(--linie) var(--w));
+}
+.schieber input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--akzent) var(--w), var(--linie) var(--w));
+}
+.schieber input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 2px 5px rgb(0 0 0 / 0.25);
+  appearance: none;
+}
+.schieber input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 2px 5px rgb(0 0 0 / 0.25);
+}
+.schieber input:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.schieber small {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  margin-top: -3px;
+  color: var(--leise);
+  font-size: 11.5px;
+}
+.schieber i {
+  font-style: normal;
+}
 .kacheln {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
   gap: 8px;
+}
+.kacheln.breit {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  margin-bottom: 14px;
 }
 .kachel {
   display: grid;
@@ -778,11 +914,21 @@ body {
   padding: 10px 10px 0 14px;
 }
 [data-schmal] .modelltaten {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
+  inset: auto 10px 10px auto;
   flex-direction: column;
   padding: 0;
+}
+[data-schmal] .modelltaten .neben span {
+  display: none;
+}
+[data-schmal] .modelltaten .neben {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+[data-schmal] .modellzoom {
+  display: none;
 }
 [data-schmal] .auswahl {
   padding: 14px 14px 20px;
@@ -822,6 +968,31 @@ body {
   }
   .farben {
     gap: 4px 0;
+  }
+  .eigenfarbe {
+    width: 36px;
+    height: 36px;
+    margin: 4px;
+  }
+  .eigenfarbe input {
+    inset: -4px;
+    width: 44px;
+    height: 44px;
+  }
+  .schieber input {
+    height: 44px;
+  }
+  .schieber input::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+  }
+  .schieber small {
+    margin-top: -9px;
+  }
+  .ruecksetzen {
+    min-height: 44px;
+    margin: -12px 0;
   }
   .farben button {
     width: 44px;

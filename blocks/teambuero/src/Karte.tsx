@@ -35,7 +35,7 @@ export function Karte({ person, ichSelbst, darf, spalten, gestalte, speichere, z
         </div>
       </div>
       {!aendert && person.ueber && <p className="ueber-mich">{person.ueber}</p>}
-      {ichSelbst && !person.eigen && !aendert && darf && <p className="leise">Dein Avatar ist noch erwürfelt. Im Baukasten machst du ihn zu deinem.</p>}
+      {ichSelbst && !person.eigen && !aendert && darf && <p className="leise">Du trägst noch den Standard-Avatar. Im Baukasten machst du ihn zu deinem.</p>}
       {aendert ? (
         <Felder person={person} spalten={spalten} speichere={speichere} fertig={() => setAendert(false)} />
       ) : (

@@ -46,3 +46,16 @@ export const flaeche = (nummer: number): Farbe => FLAECHEN[nummer % FLAECHEN.len
 
 /** Das eine Material aller Körper. Die Farbe steckt in den Eckpunkten, deshalb genügt ein Zeichenaufruf je Gruppe. */
 export const koerperMaterial = () => new THREE.MeshLambertMaterial({ vertexColors: true })
+
+/** Figuren haben dünne Teile wie Haarspitzen und Kragen, die man auch von innen sieht. */
+export const figurMaterial = () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
+
+/** Für Porträts und das große Modell: Augen und Zähne glänzen, Stoff ist matt. Die Rauheit steckt in den Ecken. */
+export function feinesMaterial() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide })
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = `attribute float rau;\nvarying float vRau;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvRau = rau;")}`
+    s.fragmentShader = `varying float vRau;\n${s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = vRau;")}`
+  }
+  return m
+}
