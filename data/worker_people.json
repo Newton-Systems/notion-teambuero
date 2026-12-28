@@ -1,0 +1,237 @@
+{
+  "type": "worker",
+  "name": "Team",
+  "icon": "🏢",
+  "schema": {
+    "title": {
+      "name": "Name",
+      "type": "title"
+    },
+    "person": {
+      "name": "Person",
+      "type": "people"
+    },
+    "department": {
+      "name": "Abteilung",
+      "type": "select",
+      "options": [
+        {
+          "id": "design",
+          "name": "Design"
+        },
+        {
+          "id": "marketing",
+          "name": "Marketing"
+        },
+        {
+          "id": "entwicklung",
+          "name": "Entwicklung"
+        },
+        {
+          "id": "support",
+          "name": "Support"
+        },
+        {
+          "id": "vertrieb",
+          "name": "Vertrieb"
+        }
+      ]
+    },
+    "role": {
+      "name": "Position",
+      "type": "rich_text"
+    },
+    "about": {
+      "name": "Über mich",
+      "type": "rich_text"
+    },
+    "avatar": {
+      "name": "Avatar",
+      "type": "rich_text"
+    },
+    "membership": {
+      "name": "Mitgliedschaft",
+      "type": "select",
+      "options": [
+        {
+          "id": "member",
+          "name": "Member"
+        },
+        {
+          "id": "guest",
+          "name": "Guest"
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": "team-1",
+      "title": "Ada Lovelace",
+      "person": [
+        {
+          "id": "ada-lovelace",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Entwicklung",
+      "role": "Leitung Entwicklung",
+      "about": "Findet in jeder Tabelle ein Muster.",
+      "avatar": ""
+    },
+    {
+      "id": "team-2",
+      "title": "Grace Hopper",
+      "person": [
+        {
+          "id": "grace-hopper",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Entwicklung",
+      "role": "Compiler und Werkzeuge",
+      "about": "Sammelt Käfer, vor allem im Code.",
+      "avatar": ""
+    },
+    {
+      "id": "team-3",
+      "title": "Alan Kay",
+      "person": [
+        {
+          "id": "alan-kay",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Design",
+      "role": "Produktdesign",
+      "about": "Zeichnet erst, redet dann.",
+      "avatar": ""
+    },
+    {
+      "id": "team-4",
+      "title": "Adele Goldberg",
+      "person": [
+        {
+          "id": "adele-goldberg",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Design",
+      "role": "Leitung Design",
+      "about": "",
+      "avatar": ""
+    },
+    {
+      "id": "team-5",
+      "title": "Douglas Engelbart",
+      "person": [
+        {
+          "id": "douglas-engelbart",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Support",
+      "role": "Support",
+      "about": "",
+      "avatar": ""
+    },
+    {
+      "id": "team-6",
+      "title": "Radia Perlman",
+      "person": [
+        {
+          "id": "radia-perlman",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Entwicklung",
+      "role": "Netzwerke",
+      "about": "",
+      "avatar": ""
+    },
+    {
+      "id": "team-7",
+      "title": "Ivan Sutherland",
+      "person": [
+        {
+          "id": "ivan-sutherland",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Design",
+      "role": "3D und Motion",
+      "about": "",
+      "avatar": ""
+    },
+    {
+      "id": "team-8",
+      "title": "Mary Allen Wilkes",
+      "person": [
+        {
+          "id": "mary-allen-wilkes",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Marketing",
+      "role": "Kampagnen",
+      "about": "",
+      "avatar": ""
+    },
+    {
+      "id": "team-9",
+      "title": "Ted Nelson",
+      "person": [
+        {
+          "id": "ted-nelson",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Marketing",
+      "role": "Text",
+      "about": "",
+      "avatar": ""
+    },
+    {
+      "id": "team-10",
+      "title": "Karen Spärck Jones",
+      "person": [
+        {
+          "id": "karen-spärck-jones",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Marketing",
+      "role": "Suche und Analyse",
+      "about": "Fragt gern nach: Woher wissen wir das?",
+      "avatar": ""
+    },
+    {
+      "id": "team-11",
+      "title": "Tim Berners-Lee",
+      "person": [
+        {
+          "id": "tim-berners-lee",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Vertrieb",
+      "role": "Partnerschaften",
+      "about": "",
+      "avatar": ""
+    },
+    {
+      "id": "team-12",
+      "title": "Sophie Wilson",
+      "person": [
+        {
+          "id": "sophie-wilson",
+          "table": "notion_user"
+        }
+      ],
+      "department": "Vertrieb",
+      "role": "Beratung",
+      "about": "",
+      "avatar": ""
+    }
+  ]
+}

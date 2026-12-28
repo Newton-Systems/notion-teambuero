@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.dev-shell/
+
+# Von der Notion CLI erzeugt, gehört zu deinem Workspace
+workers.json
+workers.*.json
+
+# Zugangsdaten
+.env
+.env.*
+
+.DS_Store
