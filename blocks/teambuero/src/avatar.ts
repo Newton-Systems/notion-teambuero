@@ -159,7 +159,7 @@ export function wuerfle(text = String(Math.random())): Avatar {
 const GRUND = {
   ...Object.fromEntries(REGLERFELDER.map((f) => [f, ruhe(f)])),
   kopf: "oval", statur: "mittel", figur: "gerade", groesse: "mittel", augen: "mandel", wimpern: "kurz", lider: "natur", brauen: "sanft",
-  nase: "gerade", mund: "strahlen", lippen: "natur", lippenstift: "keiner", zaehne: "gerade", haut_extra: "keine", ohren: "normal",
+  nase: "gerade", mund: "laecheln", lippen: "natur", lippenstift: "keiner", zaehne: "gerade", haut_extra: "keine", ohren: "normal",
   schmuck: "keiner", frisur: "kurz", straehnen: "keine", bart: "kein", brille: "keine", oberteil: "shirt", hose: "lang", schuhe: "turn",
   kopfbedeckung: "keine", extra: "keins", hilfe: "keine",
   haut: "#e6b38f", haarfarbe: "#4a3024", bartfarbe: "#4a3024", augenfarbe: "#6b4526", lidfarbe: "#8a5a48", lippenfarbe: "#b5574f",

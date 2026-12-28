@@ -73,15 +73,15 @@ interface Augenform {
   haube: number
 }
 const AUGE: Record<Avatar["augen"], Augenform> = {
-  mandel: { w: 0.05, oben: 0.0245, unten: 0.0165, neigung: 0.05, falte: 0.012, tief: 0, haube: 0 },
-  gross: { w: 0.0495, oben: 0.03, unten: 0.0215, neigung: 0.02, falte: 0.011, tief: 0, haube: 0 },
-  schmal: { w: 0.052, oben: 0.0185, unten: 0.0125, neigung: 0.04, falte: 0.011, tief: 0, haube: 0.003 },
-  katze: { w: 0.052, oben: 0.024, unten: 0.0155, neigung: 0.2, falte: 0.012, tief: 0, haube: 0 },
-  muede: { w: 0.051, oben: 0.021, unten: 0.0185, neigung: -0.13, falte: 0.014, tief: 0.003, haube: 0.002 },
-  schlupf: { w: 0.05, oben: 0.0195, unten: 0.0165, neigung: 0, falte: 0.007, tief: 0, haube: 0.009 },
-  einzel: { w: 0.0525, oben: 0.02, unten: 0.0145, neigung: 0.1, falte: 0, tief: -0.006, haube: 0.004 },
-  tief: { w: 0.049, oben: 0.022, unten: 0.0165, neigung: 0.02, falte: 0.009, tief: 0.012, haube: 0.003 },
-  froh: { w: 0.052, oben: 0.0175, unten: 0.006, neigung: 0.03, falte: 0.012, tief: 0, haube: 0.002 },
+  mandel: { w: 0.0465, oben: 0.027, unten: 0.0205, neigung: 0.05, falte: 0.012, tief: 0, haube: 0 },
+  gross: { w: 0.047, oben: 0.0315, unten: 0.0255, neigung: 0.02, falte: 0.011, tief: 0, haube: 0 },
+  schmal: { w: 0.049, oben: 0.021, unten: 0.0165, neigung: 0.04, falte: 0.011, tief: 0, haube: 0.003 },
+  katze: { w: 0.0485, oben: 0.0265, unten: 0.019, neigung: 0.2, falte: 0.012, tief: 0, haube: 0 },
+  muede: { w: 0.048, oben: 0.023, unten: 0.022, neigung: -0.13, falte: 0.014, tief: 0.003, haube: 0.002 },
+  schlupf: { w: 0.047, oben: 0.022, unten: 0.02, neigung: 0, falte: 0.007, tief: 0, haube: 0.006 },
+  einzel: { w: 0.049, oben: 0.0225, unten: 0.0185, neigung: 0.1, falte: 0, tief: -0.006, haube: 0.004 },
+  tief: { w: 0.046, oben: 0.0245, unten: 0.02, neigung: 0.02, falte: 0.009, tief: 0.007, haube: 0.003 },
+  froh: { w: 0.049, oben: 0.0205, unten: 0.0085, neigung: 0.03, falte: 0.012, tief: 0, haube: 0.002 },
 }
 
 interface Nasenform {
@@ -115,16 +115,16 @@ interface Mundform {
 const MUND: Record<Avatar["mund"], Mundform> = {
   neutral: { bogen: 0.002, schief: 0, oben: 0, unten: 0, weit: 0.95, freude: 0 },
   ernst: { bogen: -0.008, schief: 0, oben: 0, unten: 0, weit: 0.94, freude: 0 },
-  laecheln: { bogen: 0.026, schief: 0, oben: 0, unten: 0, weit: 1.14, freude: 0.6 },
+  laecheln: { bogen: 0.018, schief: 0, oben: 0, unten: 0, weit: 1.1, freude: 0.45 },
   schmunzeln: { bogen: 0.012, schief: 0.011, oben: 0, unten: 0, weit: 1.03, freude: 0.3 },
-  strahlen: { bogen: 0.024, schief: 0, oben: 0.004, unten: 0.0165, weit: 1.16, freude: 0.75 },
-  grinsen: { bogen: 0.03, schief: 0, oben: 0.006, unten: 0.0225, weit: 1.32, freude: 1 },
+  strahlen: { bogen: 0.024, schief: 0, oben: 0.003, unten: 0.015, weit: 1.12, freude: 0.6 },
+  grinsen: { bogen: 0.027, schief: 0, oben: 0.004, unten: 0.02, weit: 1.24, freude: 1 },
   lachen: { bogen: 0.026, schief: 0, oben: 0.009, unten: 0.046, weit: 1.2, freude: 1 },
   staunen: { bogen: -0.002, schief: 0, oben: 0.015, unten: 0.034, weit: 0.62, freude: 0 },
 }
 const LIPPEN: Record<Avatar["lippen"], [oben: number, unten: number, bogen: number]> = {
-  natur: [0.0175, 0.0225, 0.24],
-  voll: [0.026, 0.0315, 0.22],
+  natur: [0.0165, 0.0235, 0.15],
+  voll: [0.0225, 0.032, 0.15],
   schmal: [0.0105, 0.0145, 0.14],
   bogen: [0.0215, 0.022, 0.55],
   unten: [0.0155, 0.0325, 0.2],
@@ -151,12 +151,12 @@ export function kopfflaeche(a: Avatar) {
   const mf = MUND[a.mund]
   const auge = {
     x: (rx / 0.25) ** 0.5 * 0.109 * (1 + dreh("augenabstand") * 0.13),
-    y: 0.004 + dreh("augenhoehe") * 0.02,
-    w: af.w * 1.17 * (1 + dreh("augengroesse") * 0.16),
-    oben: af.oben * 1.24 * (1 + dreh("augengroesse") * 0.24) * (1 - mf.freude * 0.08),
-    unten: af.unten * 1.2 * (1 + dreh("augengroesse") * 0.24) * (1 - mf.freude * 0.28) * (a.mund === "staunen" ? 1.2 : 1),
+    y: -0.04 + dreh("augenhoehe") * 0.02,
+    w: af.w * 1.32 * (1 + dreh("augengroesse") * 0.16),
+    oben: af.oben * 1.42 * (1 + dreh("augengroesse") * 0.24) * (1 - mf.freude * 0.08),
+    unten: af.unten * 1.34 * (1 + dreh("augengroesse") * 0.24) * (1 - mf.freude * 0.16) * (a.mund === "staunen" ? 1.2 : 1),
     neigung: af.neigung + dreh("augenneigung") * 0.14,
-    r: 0.067,
+    r: 0.08,
     z: 0,
   }
   if (a.mund === "staunen") auge.oben *= 1.18
@@ -164,8 +164,8 @@ export function kopfflaeche(a: Avatar) {
   const nf = NASE[a.nase]
   const nase = {
     b: nf.breite * 1.13 * (1 + dreh("nasenbreite") * 0.24),
-    wurzel: auge.y + 0.012,
-    y: -0.112 - nf.laenge - dreh("nasenlaenge") * 0.018,
+    wurzel: auge.y + 0.016,
+    y: -0.142 - nf.laenge * 0.8 - dreh("nasenlaenge") * 0.018,
     hoehe: nf.hoehe * (1 + dreh("nasenruecken") * 0.3),
   }
 
@@ -173,7 +173,7 @@ export function kopfflaeche(a: Avatar) {
   const fuelle = 1 + dreh("lippenfuelle") * 0.42
   const spann = 1 - mf.freude * 0.2
   const mund = {
-    y: -0.196 - nf.laenge * 0.35 + dreh("mundhoehe") * 0.013 - (a.mund === "lachen" ? -0.008 : 0),
+    y: -0.225 - nf.laenge * 0.35 + dreh("mundhoehe") * 0.013 - (a.mund === "lachen" ? -0.008 : 0),
     w: 0.079 * mf.weit * (1 + dreh("mundbreite") * 0.16),
     oben: lo * 1.1 * fuelle * spann,
     unten: lu * 1.1 * fuelle * spann,
@@ -184,7 +184,7 @@ export function kopfflaeche(a: Avatar) {
   const spalt = (u: number) => Math.max(0, 1 - u * u) ** 0.62
   const lippeOben = (u: number) => {
     const w = Math.abs(u)
-    const bogen = 1 + lb * (Math.exp(-(((w - 0.24) / 0.15) ** 2)) - 0.75 * Math.exp(-((u / 0.11) ** 2)))
+    const bogen = 1 + lb * (Math.exp(-(((w - 0.24) / 0.15) ** 2)) - 0.6 * Math.exp(-((u / 0.14) ** 2)))
     return mund.oben * Math.max(0, 1 - w ** 2.1) ** 0.75 * bogen
   }
   const lippeUnten = (u: number) => mund.unten * Math.max(0, 1 - Math.abs(u) ** 2.6) ** 0.8
@@ -220,8 +220,8 @@ export function kopfflaeche(a: Avatar) {
   }
 
   const lidrand = (u: number, t: number, seite: "oben" | "unten") => {
-    const h = seite === "oben" ? auge.oben + 0.03 * t : auge.unten + 0.027 * t
-    return h * Math.max(0, 1 - u * u) ** mix(0.72, 0.5, t)
+    const h = seite === "oben" ? auge.oben + 0.036 * t : auge.unten + 0.036 * t
+    return h * Math.max(0, 1 - u * u) ** mix(0.62, 0.5, t)
   }
   /** In die gerade gestellte Lage des Auges: x zeigt nach außen. */
   const augenlage = (x: number, y: number): [number, number] => {
@@ -234,44 +234,45 @@ export function kopfflaeche(a: Avatar) {
     const w = Math.abs(x)
     let z = 0
     // Brauenwulst, Stirn, Schläfen.
-    z += 0.011 * glocke(w - auge.x * 0.95, 0.085, y - auge.y - 0.066, 0.028)
+    z += 0.005 * glocke(w - auge.x * 0.95, 0.09, y - auge.y - 0.066, 0.028)
     z -= 0.007 * glocke(w - 0.225, 0.05, y - 0.08, 0.09)
-    // Wangenknochen und die Mulde darunter.
+    // Runde, volle Wangen. Knochen und die Mulde darunter kommen erst mit dem Regler.
     const mark = 1 + dreh("wangen") * 0.9
-    z += (0.013 * mark + 0.011 * mf.freude) * glocke(w - 0.15, 0.062, y + 0.078 - 0.012 * mf.freude, 0.045)
-    z -= 0.008 * Math.max(0, mark) * glocke(w - 0.17, 0.05, y + 0.178, 0.05)
+    z += (0.014 + 0.007 * mf.freude) * glocke(w - 0.135, 0.085, y + 0.135 - 0.01 * mf.freude, 0.068)
+    z += 0.012 * (mark - 1) * glocke(w - 0.155, 0.062, y + 0.105, 0.045)
+    z -= 0.009 * Math.max(0, mark - 1) * glocke(w - 0.165, 0.05, y + 0.2, 0.05)
     // Kinn, Unterlippenfurche.
-    z += 0.033 * kinnkraft * glocke(x, 0.062 * (0.8 + kinnkraft * 0.2), y + ry - 0.052, 0.045)
-    z -= 0.006 * glocke(x, 0.05, y - mund.y + mund.unten + mf.unten + 0.018, 0.013)
+    z += 0.024 * kinnkraft * glocke(x, 0.07 * (0.8 + kinnkraft * 0.2), y + ry - 0.05, 0.05)
+    z -= 0.004 * glocke(x, 0.055, y - mund.y + mund.unten + mf.unten + 0.02, 0.016)
     if (a.kopf === "kantig") z -= 0.003 * glocke(x, 0.009, y + ry - 0.045, 0.025)
     // Der Mund sitzt auf einer leichten Wölbung.
-    z += 0.015 * glocke(x, 0.105, y - mund.y, 0.062)
+    z += 0.012 * glocke(x, 0.105, y - mund.y, 0.062)
     // Augenhöhlen, innen am tiefsten.
-    z -= (0.017 + af.tief) * glocke(w - auge.x * 0.92, 0.064, y - auge.y - 0.006, 0.045)
+    z -= (0.009 + af.tief) * glocke(w - auge.x * 0.92, 0.072, y - auge.y - 0.006, 0.055)
 
     // Nase: Rücken, Spitze, Flügel. Unter der Spitze fällt sie steil ab.
     const ny = nase.y
     const t = klemme((nase.wurzel - y) / (nase.wurzel - ny), 0, 1.15)
-    const ab = y < ny ? weich(ny - 0.036, ny - 0.006, y) : 1
+    const ab = y < ny ? weich(ny - 0.07, ny + 0.002, y) : 1
     const ein = weich(nase.wurzel + 0.055, nase.wurzel - 0.012, y)
-    const s = (0.0165 + 0.0085 * t) * nase.b
-    const hoch = nase.hoehe * (0.2 + 0.64 * t ** 1.15) + nf.hoecker * Math.exp(-(((t - 0.42) / 0.2) ** 2))
-    z += hoch * 0.92 * ein * ab * Math.exp(-((Math.abs(x) / (s * 1.08)) ** 1.9))
-    const sr = nf.spitzenradius * 1.15
-    z += nf.spitze * 0.95 * glocke(x, sr, y - ny - nf.stups, sr * (y < ny + nf.stups ? 0.72 : 1.05))
-    z += nase.hoehe * 0.6 * weich(ny - 0.034, ny - 0.018, y) * glocke(w - 0.0305 * nase.b, 0.0148 * nase.b, y - ny + 0.007, 0.0175)
-    z -= 0.0045 * glocke(w - 0.05 * nase.b, 0.007, y - ny + 0.006, 0.016)
+    const s = (0.025 + 0.007 * t) * nase.b
+    const hoch = nase.hoehe * (0.1 + 0.36 * t ** 1.7) + nf.hoecker * Math.exp(-(((t - 0.42) / 0.2) ** 2))
+    z += hoch * 0.92 * ein * ab * Math.exp(-((Math.abs(x) / s) ** 2))
+    const sr = nf.spitzenradius * 1.32
+    z += nf.spitze * 1.45 * glocke(x, sr, y - ny - nf.stups + 0.006, sr * (y < ny + nf.stups - 0.006 ? 0.98 : 1.12))
+    z += nase.hoehe * 0.27 * weich(ny - 0.042, ny - 0.014, y) * glocke(w - 0.034 * nase.b, 0.0185 * nase.b, y - ny + 0.006, 0.0215)
+    z -= 0.0015 * glocke(w - 0.055 * nase.b, 0.01, y - ny + 0.006, 0.018)
 
     // Rinne zwischen Nase und Lippe.
     const rinne = weich(ny - 0.03, ny - 0.045, y) * weich(mund.y + mund.oben * 0.9, mund.y + mund.oben + 0.012, y)
-    z -= 0.0035 * rinne * Math.exp(-((x / 0.008) ** 2))
-    z += 0.0022 * rinne * Math.exp(-(((w - 0.0135) / 0.006) ** 2))
+    z -= 0.0018 * rinne * Math.exp(-((x / 0.008) ** 2))
+    z += 0.001 * rinne * Math.exp(-(((w - 0.0135) / 0.006) ** 2))
 
     // Falte von der Nase zum Mundwinkel, Grübchen, Alter.
     const nl = klemme((ny - y) / Math.max(0.03, ny - mund.y))
     const bahn = mix(0.052 * nase.b, mund.w + 0.021, nl ** 0.8)
-    const tiefe = 0.0045 * mf.freude + 0.006 * falten
-    z -= tiefe * Math.exp(-(((w - bahn) / 0.0075) ** 2)) * weich(ny + 0.02, ny - 0.012, y) * weich(mund.y - 0.03, mund.y + 0.006, y)
+    const tiefe = 0.0007 * mf.freude + 0.0055 * falten
+    z -= tiefe * Math.exp(-(((w - bahn) / 0.0095) ** 2)) * weich(ny + 0.02, ny - 0.012, y) * weich(mund.y - 0.03, mund.y + 0.006, y)
     if (falten > 0) {
       for (let i = 0; i < 3; i++) {
         const fy = auge.y + 0.13 + i * 0.03 + 0.004 * Math.sin(x * 26 + i * 2)
@@ -295,18 +296,19 @@ export function kopfflaeche(a: Avatar) {
     const w = Math.abs(x)
     // Lider legen sich über den Augapfel.
     const [dx, dy] = augenlage(x, y)
-    const R = auge.r * 1.085
+    const R = auge.r * 1.07
     const q = R * R - (w - auge.x) ** 2 - (y - auge.y) ** 2
     if (q > 0) {
-      const kugel = auge.z + Math.sqrt(q)
-      z = weichMax(z, kugel, 0.022)
+      // Außerhalb der Lider tritt die Kugel zurück, sonst entsteht ein Ring unter dem Auge.
+      const kugel = auge.z + Math.sqrt(q) - 16 * Math.max(0, Math.hypot(dx, dy) - auge.w * 0.92) ** 2
+      z = weichMax(z, kugel, 0.036)
       const u = dx / auge.w
       if (Math.abs(u) < 1.15) {
         const rand = lidrand(klemme(u, -1, 1), 0, "oben")
-        if (af.falte) z -= 0.0042 * Math.exp(-(((dy - rand - af.falte) / 0.0034) ** 2)) * weich(1.15, 0.75, Math.abs(u))
+        if (af.falte) z -= 0.0018 * Math.exp(-(((dy - rand - af.falte) / 0.0046) ** 2)) * weich(1.15, 0.75, Math.abs(u))
         if (af.haube) z += af.haube * weich(rand + af.falte * 0.8, rand + af.falte + 0.006, dy) * weich(rand + 0.05, rand + 0.02, dy) * weich(1.15, 0.5, Math.abs(u - 0.15))
         // Tränensack, beim Lächeln deutlicher.
-        z += (0.0015 + 0.003 * mf.freude) * Math.exp(-(((dy + lidrand(klemme(u, -1, 1), 0, "unten") + 0.009) / 0.006) ** 2)) * weich(1.1, 0.6, Math.abs(u))
+        z += (0.0004 + 0.0014 * mf.freude + 0.002 * falten) * Math.exp(-(((dy + lidrand(klemme(u, -1, 1), 0, "unten") + 0.009) / 0.006) ** 2)) * weich(1.1, 0.6, Math.abs(u))
       }
     }
     // Lippen.
@@ -315,7 +317,7 @@ export function kopfflaeche(a: Avatar) {
       const k = klemme(u, -1, 1)
       const m = linie(k)
       const s = spalt(k)
-      const rund = 0.0155 * fuelle ** 0.6 * (1 - 0.2 * mf.freude)
+      const rund = 0.0125 * fuelle ** 0.6 * (1 - 0.2 * mf.freude)
       const o = m + mf.oben * s
       const un = m - mf.unten * s
       if (y >= m) {
@@ -325,7 +327,7 @@ export function kopfflaeche(a: Avatar) {
         const v = (un - y) / Math.max(0.004, lippeUnten(k))
         if (v < 1.6) z += rund * wulst(v) * weich(1.02, 0.55, Math.abs(u)) * 1.08
       }
-      z -= (0.005 + 0.005 * mf.freude) * glocke(Math.abs(x) - mund.w - 0.004, 0.009, y - linie(1) - (x < 0 ? -2 * mf.schief : 0), 0.012)
+      z -= (0.0025 + 0.003 * mf.freude) * glocke(Math.abs(x) - mund.w - 0.004, 0.009, y - linie(1) - (x < 0 ? -2 * mf.schief : 0), 0.012)
     }
     return z
   }
@@ -338,7 +340,7 @@ export function kopfflaeche(a: Avatar) {
   /** Umriss der Augenöffnung, bei `t` = 1 weit draußen auf der Haut. */
   const augenring = (s: number, w: number, t: number): [number, number] => {
     const u = Math.cos(w)
-    const breite = auge.w + 0.026 * t
+    const breite = auge.w + 0.035 * t
     const y = Math.sin(w) >= 0 ? lidrand(u, t, "oben") : -lidrand(u, t, "unten")
     // Der höchste Punkt des Oberlids liegt etwas innen, der tiefste des Unterlids etwas außen.
     const dx = u * breite - Math.sign(y) * 0.12 * (1 - u * u) * breite * (1 - t)
@@ -356,9 +358,9 @@ export function kopfflaeche(a: Avatar) {
   /** Wie tief eine Stelle in einer Öffnung liegt: 0 am Rand der Öffnung, 1 am äußeren Ring, darüber außerhalb. */
   const inAuge = (x: number, y: number) => {
     const [dx, dy] = augenlage(x, y)
-    if (Math.abs(dx) > auge.w + 0.03 || Math.abs(dy) > 0.07) return 9
+    if (Math.abs(dx) > auge.w + 0.036 || Math.abs(dy) > 0.085) return 9
     for (let t = 0; t <= 1; t += 0.125) {
-      const u = dx / (auge.w + 0.026 * t)
+      const u = dx / (auge.w + 0.035 * t)
       if (Math.abs(u) < 1 && dy < lidrand(u, t, "oben") && dy > -lidrand(u, t, "unten")) return t
     }
     return 9
@@ -394,18 +396,18 @@ export function kopfflaeche(a: Avatar) {
     const w = Math.abs(x)
     // Leichte Unruhe, sonst wirkt die Haut wie Kunststoff.
     const r = rausch(x * 34 + 7, y * 34) * 0.6 + rausch(x * 90, y * 90 + 3) * 0.4 - 0.5
-    c = mischRgb(c, r > 0 ? blut : [haut[0] * 1.05, haut[1] * 1.05, haut[2] * 1.05], Math.abs(r) * 0.12)
+    c = mischRgb(c, r > 0 ? blut : [haut[0] * 1.05, haut[1] * 1.05, haut[2] * 1.05], Math.abs(r) * 0.05)
     if (z < 0) return c
-    const rosig = a.haut_extra === "wangen" ? 0.5 : 0.15
-    c = mischRgb(c, blut, rosig * glocke(w - 0.158, 0.06, y + 0.082, 0.048))
-    c = mischRgb(c, blut, 0.2 * glocke(x, 0.036, y - nase.y, 0.032))
+    const rosig = a.haut_extra === "wangen" ? 0.62 : 0.24
+    c = mischRgb(c, blut, rosig * glocke(w - 0.15, 0.07, y + 0.125, 0.052))
+    c = mischRgb(c, blut, 0.16 * glocke(x, 0.045, y - nase.y, 0.036))
     c = mischRgb(c, blut, 0.08 * glocke(x, 0.06, y + ry - 0.05, 0.04))
-    c = mischRgb(c, schatten, 0.2 * glocke(w - auge.x + 0.012, 0.055, y - auge.y, 0.032))
+    c = mischRgb(c, schatten, 0.1 * glocke(w - auge.x + 0.012, 0.055, y - auge.y, 0.032))
     const [dx, dy] = augenlage(x, y)
     if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) {
       const u = klemme(dx / auge.w, -1, 1)
       const o = lidrand(u, 0, "oben")
-      if (af.falte) c = mischRgb(c, schatten, 0.55 * Math.exp(-(((dy - o - af.falte) / 0.003) ** 2)) * weich(1.1, 0.7, Math.abs(dx / auge.w)))
+      if (af.falte) c = mischRgb(c, schatten, 0.32 * Math.exp(-(((dy - o - af.falte) / 0.0036) ** 2)) * weich(1.1, 0.7, Math.abs(dx / auge.w)))
       if (mitSchatten) c = mischRgb(c, lid, 0.72 * weich(o - 0.004, o, dy) * weich(o + 0.04, o + 0.008, dy) * weich(0.085, 0.04, Math.abs(dx)))
     }
     // Lippen samt weichem Rand.
@@ -415,16 +417,16 @@ export function kopfflaeche(a: Avatar) {
       const m = linie(k)
       const s = spalt(k)
       const v = y >= m ? (y - m - mf.oben * s) / Math.max(0.0035, lippeOben(k)) : (m - mf.unten * s - y) / Math.max(0.0035, lippeUnten(k))
-      const scharf = a.lippenstift === "matt" ? 0.06 : 0.14
+      const scharf = a.lippenstift === "matt" ? 0.08 : 0.2
       const l = weich(1 + scharf, 1 - scharf, v) * weich(1.03, 0.95, Math.abs(u))
       if (l > 0) {
-        const rille = 0.92 + 0.13 * rausch(x * 420 + 5, y * 24)
+        const rille = 0.97 + 0.05 * rausch(x * 420 + 5, y * 24)
         const ton = (y >= m ? 0.88 : 1.04) * rille
         c = mischRgb(c, [lippen[0] * ton, lippen[1] * ton, lippen[2] * ton], l)
       }
     }
     // Falten und Nasenflügel tragen etwas Schatten.
-    c = mischRgb(c, schatten, 0.28 * glocke(w - 0.05 * nase.b, 0.007, y - nase.y + 0.006, 0.015))
+    c = mischRgb(c, schatten, 0.1 * glocke(w - 0.055 * nase.b, 0.01, y - nase.y + 0.006, 0.015))
     if (a.haut_extra === "sprossen") {
       const feld = glocke(w - 0.085, 0.1, y + 0.075, 0.055)
       for (const [g, st, p] of [[78, 0.6, 0.45], [54, 0.75, 0.32]] as const) {

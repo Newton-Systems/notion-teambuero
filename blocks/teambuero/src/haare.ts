@@ -13,9 +13,9 @@ type Linie = readonly (readonly [phi: number, theta: number])[]
 type Fluss = (p: THREE.Vector3) => number
 
 /** Haaransätze als Stützpunkte von der Stirn bis zum Nacken, links wie rechts. */
-const KURZ: Linie = [[0, 47], [22, 46], [38, 50], [50, 62], [60, 74], [68, 86], [73, 99], [79, 100], [84, 84], [96, 79], [106, 92], [118, 118], [180, 127]]
-const HOCH: Linie = [[0, 45], [22, 44], [36, 45], [48, 57], [60, 72], [68, 84], [73, 95], [79, 94], [85, 82], [97, 78], [108, 90], [122, 112], [180, 119]]
-const LANG: Linie = [[0, 47], [22, 47], [38, 51], [52, 64], [62, 80], [70, 100], [100, 120], [180, 128]]
+const KURZ: Linie = [[0, 54], [22, 53], [38, 57], [50, 68], [60, 80], [68, 92], [73, 104], [79, 105], [84, 91], [96, 86], [106, 98], [118, 119], [180, 127]]
+const HOCH: Linie = [[0, 52], [22, 51], [36, 53], [48, 64], [60, 77], [68, 90], [73, 100], [79, 99], [85, 89], [97, 85], [108, 96], [122, 113], [180, 119]]
+const LANG: Linie = [[0, 51], [22, 51], [38, 55], [52, 67], [62, 80], [70, 100], [100, 120], [180, 128]]
 const KRANZ_OBEN: Linie = [[0, 47], [38, 50], [50, 62], [58, 70], [70, 63], [90, 57], [120, 54], [180, 54]]
 
 const auf = (l: Linie, phi: number) => {
@@ -69,10 +69,12 @@ interface Schale {
   zacken?: number
   rau?: number
   weit?: number
+  /** Wie stark die Haut am Rand durchscheint. 0, wenn darunter schon Haar liegt. */
+  durch?: number
 }
 /** Im Nacken wird kurzes Haar nach unten dünner, statt an einer Kante zu enden. */
 const nacken = (phi: number) => weich(100, 145, Math.abs(phi))
-function schale(netz: Netz, k: Flaeche, fein: Feinheit, ton: ReturnType<typeof haarton>, linie: Linie, dicke: (phi: number, theta: number, p: THREE.Vector3) => number, { fluss = wirbel, rillen = 0.3, oben = () => 0, zacken = 1.5, rau = 0.5, schief }: Schale & { schief?: (phi: number) => number } = {}) {
+function schale(netz: Netz, k: Flaeche, fein: Feinheit, ton: ReturnType<typeof haarton>, linie: Linie, dicke: (phi: number, theta: number, p: THREE.Vector3) => number, { fluss = wirbel, rillen = 0.3, oben = () => 0, zacken = 1.5, rau = 0.5, durch = 0.5, schief }: Schale & { schief?: (phi: number) => number } = {}) {
   const spalten = [44, 90, 220][fein]!
   const reihen = [13, 26, 62][fein]!
   const lage = (i: number, j: number) => {
@@ -92,7 +94,7 @@ function schale(netz: Netz, k: Flaeche, fein: Feinheit, ton: ReturnType<typeof h
   }, (i, j, p) => {
     const [phi, , v] = lage(i, j)
     const c = ton(fluss(p), v, p)
-    return mischRgb(c, k.haut, 0.5 * weich(mix(0.92, 0.84, nacken(phi)), 1, v))
+    return durch ? mischRgb(c, k.haut, durch * weich(mix(0.955, 0.84, nacken(phi)), 1, v)) : c
   }, { rund: true, rau, ohne: (i, j, p) => dicke(lage(i, j)[0], 0, p) < 0 })
 }
 
@@ -256,7 +258,7 @@ export function baueHaare(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
       })
     case "undercut":
       S(HOCH, () => 0.005, { rillen: 0.6, rau: 0.8, zacken: 1.2 })
-      S([[0, 45], [30, 45], [46, 48], [90, 44], [180, 54]], d(0.05, 0.03), { fluss: rueck, zacken: 3 })
+      S([[0, 45], [30, 45], [46, 48], [90, 44], [180, 54]], d(0.05, 0.03), { fluss: rueck, zacken: 3, durch: 0 })
       return viele(42, 0.019, 0.009, (_i, u, z) => {
         const x = (u * 2 - 1) * 46
         const h = 0.052 * fuelle
@@ -326,7 +328,7 @@ export function baueHaare(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
       for (let i = 0; i < anzahl; i++) {
         const theta = Math.acos(1 - ((i + 0.5) / anzahl) * 1.62) / GRAD
         const phi = ((i * 137.508) % 360) - 180
-        if (theta > auf(linie, phi) - (gross ? 1 : 1) || (gross && theta > 104) || (flach && theta < 88)) continue
+        if (theta > auf(linie, phi) - (gross ? 1 : 1) || (gross && theta > 104) || (theta > 88 && Math.abs(phi) > 64 && Math.abs(phi) < 90) || (flach && theta < 88)) continue
         const p = ueber(k, phi, theta, dick * (gross ? 1.02 - 0.5 * weich(auf(linie, phi) - 16, auf(linie, phi), theta) : 1.05))
         const n = p.clone().normalize()
         n.x += (wurf(i, 1) - 0.5) * 1.1
@@ -417,7 +419,7 @@ export function baueHaare(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
     case "zoepfe":
       S(LANG, (phi, theta, p) => d(0.027)(phi, theta, p) * (1 - 0.7 * Math.exp(-((p.x / 0.01) ** 2))), { fluss: (p) => Math.atan2(p.z + 0.06, p.y + 0.14) * 13 + (p.x > 0 ? 50 : 0), rillen: 0.45 })
       for (const s of [-1, 1]) {
-        const o = ueber(k, s * 112, 108, 0.028)
+        const o = ueber(k, s * 122, 112, 0.024)
         ring(netz, o, 0.036, 0.0125, rgb(a.extrafarbe), new THREE.Vector3(s * 0.45, -1, -0.1))
         const kurve = new THREE.CatmullRomCurve3([o, new THREE.Vector3(o.x + s * 0.045, o.y - 0.12, o.z + 0.03), new THREE.Vector3(o.x + s * 0.035, o.y - 0.3, o.z + 0.12), new THREE.Vector3(o.x, o.y - 0.44, o.z + 0.19)])
         flechte(netz, fein, ton, kurve, 0.046 * fuelle, 3.4, s * 20)

@@ -1,6 +1,6 @@
 {
   "name": "notion-block-teambuero",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Notion Block: Teambüro mit euren Mitarbeitern als Avataren",
   "license": "SEE LICENSE IN LICENSE",
   "private": true,

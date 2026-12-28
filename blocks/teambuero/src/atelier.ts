@@ -14,10 +14,10 @@ import { feinesMaterial } from "./stil"
 const SICHTEN = {
   kopf: { ab: "hals", mitte: 0.288, weite: 0.376, dreh: 0.36 },
   gesicht: { ab: "hals", mitte: 0.257, weite: 0.282, dreh: 0.22 },
-  augen: { ab: "hals", mitte: 0.299, weite: 0.178, dreh: 0.08 },
-  nase: { ab: "hals", mitte: 0.214, weite: 0.12, dreh: 0.5 },
-  mund: { ab: "hals", mitte: 0.13, weite: 0.12, dreh: 0.1 },
-  ohr: { ab: "hals", mitte: 0.246, weite: 0.178, dreh: 0.95 },
+  augen: { ab: "hals", mitte: 0.262, weite: 0.178, dreh: 0.08 },
+  nase: { ab: "hals", mitte: 0.188, weite: 0.125, dreh: 0.5 },
+  mund: { ab: "hals", mitte: 0.108, weite: 0.125, dreh: 0.1 },
+  ohr: { ab: "hals", mitte: 0.21, weite: 0.178, dreh: 0.95 },
   haare: { ab: "hals", mitte: 0.241, weite: 0.47, dreh: 0.62 },
   bart: { ab: "hals", mitte: 0.167, weite: 0.251, dreh: 0.42 },
   oberkoerper: { ab: "boden", mitte: 0.78, weite: 0.42, dreh: 0.36 },
@@ -49,17 +49,17 @@ function baue() {
   const umgebung = new THREE.PMREMGenerator(renderer)
   const raum = new RoomEnvironment()
   szene.environment = umgebung.fromScene(raum, 0.04).texture
-  szene.environmentIntensity = 0.45
+  szene.environmentIntensity = 0.5
   raum.dispose()
   umgebung.dispose()
-  const sonne = new THREE.DirectionalLight("#fff1e0", 1.85)
+  const sonne = new THREE.DirectionalLight("#fff1e6", 1.4)
   sonne.castShadow = true
   sonne.shadow.mapSize.set(1024, 1024)
-  sonne.shadow.radius = 4
+  sonne.shadow.radius = 9
   sonne.shadow.normalBias = 0.012
-  const gegen = new THREE.DirectionalLight("#cfe0ff", 1.1)
+  const gegen = new THREE.DirectionalLight("#dfe8ff", 0.8)
   gegen.position.set(2.5, 1.6, -1.6)
-  const fuell = new THREE.DirectionalLight("#ffe9dc", 0.35)
+  const fuell = new THREE.DirectionalLight("#ffe9dc", 0.6)
   fuell.position.set(2, 0.6, 2.4)
   szene.add(sonne, sonne.target, gegen, gegen.target, fuell)
   const kamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20)

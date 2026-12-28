@@ -153,7 +153,7 @@ export class Netz {
   }
 }
 
-const HAUTRAU = 0.52
+const HAUTRAU = 0.6
 
 /** Schädelgitter: vorn und um Augen, Nase und Mund dichter als am Hinterkopf. */
 export function kopfgitter(k: Flaeche, fein: Feinheit) {
@@ -171,7 +171,7 @@ export function kopfgitter(k: Flaeche, fein: Feinheit) {
     },
     theta: (j: number) => {
       const t = j / (reihen - 1)
-      return 180 * (t - g * (Math.sin(2 * Math.PI * (t - 0.61)) + Math.sin(2 * Math.PI * 0.61)))
+      return 180 * (t - g * (Math.sin(2 * Math.PI * (t - 0.64)) + Math.sin(2 * Math.PI * 0.64)))
     },
     punkt(phi: number, theta: number, ziel: THREE.Vector3) {
       k.schaedel(phi, theta, v)
@@ -209,13 +209,15 @@ export function baueGesicht(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
 
 function hals(netz: Netz, a: Avatar, k: Flaeche) {
   const r0 = halsweite(a) / KOPFMASS
+  // Im offenen Ausschnitt geht der Hals weich in die Schultern über, unter Kragen bleibt er schlank.
+  const sockel = ["shirt", "ringel", "kleid", "pulli", "latz"].includes(a.oberteil) ? 0.3 : 0
   const s = 26
-  const r = 9
+  const r = 14
   netz.gitter(s, r, (i, j, v) => {
     const w = (i / s) * Math.PI * 2
     const t = j / (r - 1)
     // Oben unter dem Kiefer etwas weiter, unten verschwindet er schlank im Kragen.
-    const rad = r0 * (1 + 0.07 * weich(0.35, 0, t) - 0.07 * weich(0.35, 0.6, t))
+    const rad = r0 * (1 + 0.07 * weich(0.35, 0, t) - 0.07 * weich(0.35, 0.6, t) + sockel * weich(0.5, 0.76, t) ** 1.5 * weich(0.87, 0.79, t) * Math.sin(w) ** 2)
     // Zwei Sehnen laufen vom Ohr zum Brustbein.
     const sehne = 0.006 * Math.exp(-(((Math.abs(Math.sin(w)) - mix(0.86, 0.3, t)) / 0.16) ** 2)) * (Math.cos(w) > 0 ? weich(0.7, 0.4, t) : 0)
     // Der Hals steigt vom Rücken schräg nach vorn auf.
@@ -225,9 +227,9 @@ function hals(netz: Netz, a: Avatar, k: Flaeche) {
 
 function nasenloch(netz: Netz, k: Flaeche, s: number) {
   const x = s * 0.0165 * k.nase.b
-  const y = k.nase.y - 0.0255
+  const y = k.nase.y - 0.03
   const z = k.tiefe(x, y)
-  netz.form(new THREE.SphereGeometry(1, 10, 8), [x, y, z - 0.0035], mischRgb(k.schatten, [0.02, 0.008, 0.006], 0.78), { skala: [0.0092 * Math.sqrt(k.nase.b), 0.0058, 0.0085], rot: [0.5, 0, s * 0.5], rau: 0.9 })
+  netz.form(new THREE.SphereGeometry(1, 10, 8), [x, y, z - 0.0035], mischRgb(k.schatten, [0.02, 0.008, 0.006], 0.45), { skala: [0.0085 * Math.sqrt(k.nase.b), 0.0046, 0.007], rot: [0.5, 0, s * 0.5], rau: 0.9 })
 }
 
 /* ---------- Augen ---------- */
@@ -272,15 +274,17 @@ function auge(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
   const iris = rgb(a.augenfarbe)
   const hellI = mischRgb(iris, [0.9, 0.62, 0.32], 0.2).map((x) => Math.min(1, x * 1.3)) as Rgb
   const dunkelI = iris.map((x) => x * 0.3) as Rgb
-  const weiss: Rgb = [0.86, 0.835, 0.8]
+  const weiss: Rgb = [0.9, 0.885, 0.865]
   const seiten = [22, 32, 72][fein]!
-  const rad = [0, 0.1, 0.17, 0.2, 0.26, 0.34, 0.42, 0.485, 0.51, 0.545, 0.6, 0.75, 0.95, 1.25, 1.6]
+  // Der Apfel endet knapp außerhalb der Augenöffnung, sonst blitzt er durch die Wange.
+  const ende = Math.asin(Math.min(0.97, (e.w * 1.07) / e.r)) / 0.86
+  const rad = [0, 0.1, 0.17, 0.2, 0.26, 0.34, 0.42, 0.485, 0.51, 0.545, 0.6, 0.72, 0.84, 0.98, 2].map((r) => Math.min(r, ende))
   const grenze = 0.52
-  const pupille = a.mund === "staunen" ? 0.15 : 0.19
+  const pupille = a.mund === "staunen" ? 0.2 : 0.26
   netz.gitter(seiten, rad.length, (i, j, v) => {
     const w = (i / seiten) * Math.PI * 2
-    const r = rad[j]!
-    v.set(s * e.x + Math.sin(r) * Math.cos(w) * e.r, e.y + Math.sin(r) * Math.sin(w) * e.r - 0.0006, e.z + Math.cos(r) * e.r + (r < 0.55 ? 0.0022 * Math.cos((r / 0.55) * Math.PI * 0.5) : 0))
+    const r = rad[j]! * 0.86
+    v.set(s * e.x + Math.sin(r) * Math.cos(w) * e.r, e.y + Math.sin(r) * Math.sin(w) * e.r - 0.0006, e.z + Math.cos(r) * e.r + (r < 0.47 ? 0.0022 * Math.cos((r / 0.47) * Math.PI * 0.5) : 0))
     // Der Blick geht einen Hauch nach innen, sonst wirkt er leer.
     v.x -= s * 0.0016 * weich(1.2, 0.3, r)
   }, (i, j) => {
@@ -297,9 +301,9 @@ function auge(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
       const l = strahl * (1.15 - 0.62 * oben)
       return [c[0] * l, c[1] * l, c[2] * l]
     }
-    const rosa = weich(0.8, 1.4, r) * 0.3
+    const rosa = weich(0.9, 1.5, r) * 0.18
     const c = mischRgb(mischRgb(dunkelI, weiss, weich(grenze, 0.6, r)), [0.78, 0.5, 0.44], rosa)
-    const l = 1 - 0.36 * oben * weich(1.5, 0.3, r) ** 0.5
+    const l = 1 - 0.26 * oben * weich(1.5, 0.3, r) ** 0.5
     return [c[0] * l, c[1] * l, c[2] * l]
   }, { rund: true, rau: 0.12, kehre: true })
 
@@ -307,15 +311,15 @@ function auge(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
   const [ix, iy] = k.augenring(s, Math.PI, 0)
   netz.form(new THREE.SphereGeometry(1, 8, 6), [ix + s * 0.0045, iy - 0.0005, rueck(ix + s * 0.006, iy, e.r) + 0.0004], mischRgb(rand, [0.72, 0.32, 0.27], 0.6), { skala: [0.0052, 0.0036, 0.0036], rau: 0.25 })
   const licht = (dx: number, dy: number, r: number, c: Rgb) => netz.form(new THREE.SphereGeometry(1, 10, 6), [s * e.x + dx, e.y + dy, rueck(s * e.x + dx, e.y + dy, e.r) + 0.0019], c, { skala: [r, r, 0.0012], rau: 0.1 })
-  licht(-0.0085, Math.min(0.0105, e.oben * 0.5), 0.0052, [1.6, 1.6, 1.6])
-  if (fein) licht(0.0095, -0.0085, 0.0023, [0.85, 0.88, 0.92])
+  licht(-0.0115, Math.min(0.0135, e.oben * 0.46), 0.0092, [1.6, 1.6, 1.6])
+  if (fein) licht(0.0125, -0.012, 0.0042, [0.85, 0.88, 0.92])
 
   if (fein && a.wimpern !== "keine") wimpern(netz, a, k, fein, s)
 }
 
 function wimpern(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
   const dicht = a.wimpern === "voll" ? 1.55 : 1
-  const lang = { kurz: 0.0125, lang: 0.021, voll: 0.0225, keine: 0 }[a.wimpern]
+  const lang = { kurz: 0.0085, lang: 0.0185, voll: 0.0215, keine: 0 }[a.wimpern]
   const farbe = mischRgb(rgb("#17100e"), rgb(a.haarfarbe), a.wimpern === "kurz" ? 0.25 : 0)
   const setze = (anzahl: number, unten: boolean) => {
     for (let i = 0; i < anzahl; i++) {
@@ -330,26 +334,26 @@ function wimpern(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
       const hoch = unten ? -1 : 1
       const m = new THREE.Vector3(x + quer * l * 0.45, y + hoch * l * 0.1, z + l * 0.75)
       const e = new THREE.Vector3(x + quer * l, y + hoch * l * 0.72, z + l * 0.92)
-      netz.haar(p, m, e, (unten ? 0.00055 : 0.0011) * (a.wimpern === "voll" ? 1.15 : 1), farbe, fein === 2 ? 4 : 2)
+      netz.haar(p, m, e, (unten ? 0.0007 : 0.0019) * { kurz: 0.6, lang: 1, voll: 1.15, keine: 0 }[a.wimpern], farbe, fein === 2 ? 4 : 2)
     }
   }
-  setze(Math.round((fein === 2 ? 26 : 13) * dicht), false)
-  if (fein === 2) setze(Math.round(15 * dicht), true)
+  setze(Math.round((fein === 2 ? 17 : 11) * dicht), false)
+  if (fein === 2) setze(Math.round(9 * dicht), true)
 }
 
 function braue(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
   if (a.brauen === "keine") return
   const stil = {
-    sanft: { bogen: 0.013, neigung: 0.004, dick: 0.0105, knick: 0.6 },
-    gerade: { bogen: 0.004, neigung: 0.003, dick: 0.0115, knick: 0.6 },
-    hoch: { bogen: 0.022, neigung: 0.006, dick: 0.009, knick: 0.62 },
+    sanft: { bogen: 0.012, neigung: -0.001, dick: 0.0105, knick: 0.6 },
+    gerade: { bogen: 0.006, neigung: -0.002, dick: 0.0115, knick: 0.6 },
+    hoch: { bogen: 0.017, neigung: -0.002, dick: 0.009, knick: 0.62 },
     kantig: { bogen: 0.019, neigung: 0.008, dick: 0.0115, knick: 0.68 },
     buschig: { bogen: 0.01, neigung: 0.002, dick: 0.0175, knick: 0.6 },
     duenn: { bogen: 0.017, neigung: 0.003, dick: 0.0058, knick: 0.62 },
   }[a.brauen]
   const dick = stil.dick * (1 + (a.brauenstaerke - 50) / 50 * 0.45)
   const freude = k.mf.freude
-  const hoch = k.auge.y + 0.077 + ((a.brauenhoehe - 50) / 50) * 0.016 + (a.mund === "staunen" ? 0.02 : 0) + freude * 0.004 - k.af.tief * 0.6
+  const hoch = k.auge.y + 0.082 + ((a.brauenhoehe - 50) / 50) * 0.016 + (a.mund === "staunen" ? 0.02 : 0) + freude * 0.004 - k.af.tief * 0.6
   const kante = a.brauen === "kantig" ? 1.6 : 1
   const mitte = (t: number): [number, number] => {
     const q = t < stil.knick ? Math.sin((t / stil.knick) * Math.PI * 0.5) ** kante : 1 - ((t - stil.knick) / (1 - stil.knick)) ** 1.7 * 1.45
@@ -361,30 +365,30 @@ function braue(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
   // Grund: ein flacher Streifen, auf dem die Härchen sitzen.
   const reihen = 5
   const spalten = [9, 14, 26][fein]!
-  const staerke = fein ? 0.0014 : 0.0042
+  const staerke = fein ? 0.0032 : 0.0042
   netz.gitter(spalten, reihen, (i, j, v) => {
     const t = i / (spalten - 1)
     const [x, y] = mitte(t)
     const q = (j / (reihen - 1)) * 2 - 1
-    const yy = y + q * halb(t) * (fein ? 0.86 : 1)
+    const yy = y + q * halb(t)
     v.set(s * x, yy, k.tiefe(x, yy) + staerke * (1 - q * q) - 0.0008)
-  }, (i, j) => (fein ? mischRgb(f, k.haut, 0.34 + 0.25 * weich(0.25, 0, i / (spalten - 1)) + (j === 0 || j === reihen - 1 ? 0.3 : 0)) : f), { rau: 0.7, kehre: s < 0 })
+  }, (i, j) => (fein ? mischRgb(f, k.haut, 0.06 + 0.4 * weich(0.16, 0, i / (spalten - 1)) + (j === 0 || j === reihen - 1 ? 0.22 : 0)) : f), { rau: 0.7, kehre: s < 0 })
   if (!fein) return
-  const anzahl = Math.round((fein === 2 ? 150 : 46) * (0.55 + dick / 0.02))
+  const anzahl = Math.round((fein === 2 ? 110 : 30) * (0.55 + dick / 0.02))
   for (let i = 0; i < anzahl; i++) {
     const t = (i + wurf(i, 1)) / anzahl
     const q = wurf(i, 2) * 2 - 1
     const [x, y] = mitte(t)
     const x0 = x + (wurf(i, 3) - 0.5) * 0.004
-    const y0 = y + q * halb(t) * 0.88
+    const y0 = y + q * halb(t) * 0.7
     // Innen wachsen die Härchen nach oben, nach außen legen sie sich zur Seite.
     const w = mix(1.25, -0.28, weich(0, 0.55, t)) - q * 0.5
-    const l = (a.brauen === "buschig" ? 0.017 : 0.0125) * (0.75 + wurf(i, 4) * 0.5) * mix(1, 0.75, t)
+    const l = (a.brauen === "buschig" ? 0.015 : 0.0085) * (0.75 + wurf(i, 4) * 0.5) * mix(1, 0.75, t)
     const x1 = x0 + Math.cos(w) * l
     const y1 = y0 + Math.sin(w) * l
     const p = (px: number, py: number, h: number) => new THREE.Vector3(s * px, py, k.tiefe(px, py) + h)
-    const ton = 0.8 + wurf(i, 6) * 0.45
-    netz.haar(p(x0, y0, 0.0002), p((x0 + x1) / 2, (y0 + y1) / 2, 0.0034), p(x1, y1, 0.0018), fein === 2 ? 0.00082 : 0.0013, [f[0] * ton, f[1] * ton, f[2] * ton], 2)
+    const ton = 0.9 + wurf(i, 6) * 0.22
+    netz.haar(p(x0, y0, 0.0002), p((x0 + x1) / 2, (y0 + y1) / 2, 0.0042), p(x1, y1, 0.0026), fein === 2 ? 0.00082 : 0.0013, [f[0] * ton, f[1] * ton, f[2] * ton], 2)
   }
 }
 
@@ -443,7 +447,7 @@ function mund(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
 function zahnreihe(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, vorn: number, oben: boolean) {
   const { mund: m, mf } = k
   const breiten = oben ? [0.0172, 0.0135, 0.0142, 0.0132, 0.013, 0.013] : [0.0112, 0.0118, 0.013, 0.0128, 0.0128, 0.013]
-  const hoehen = oben ? [0.0225, 0.0198, 0.0215, 0.0186, 0.017, 0.016] : [0.0165, 0.0165, 0.0175, 0.016, 0.015, 0.015]
+  const hoehen = oben ? [0.0205, 0.0198, 0.0202, 0.0186, 0.017, 0.016] : [0.0165, 0.0165, 0.0175, 0.016, 0.015, 0.015]
   const schmelz: Rgb = [0.9, 0.862, 0.775]
   const mitteY = oben ? k.linie(0) + mf.oben + (a.mund === "staunen" ? 0.013 : 0.0055) : k.linie(0) - mf.unten - 0.0035
   const hinten = oben ? 0.013 : 0.021
@@ -453,7 +457,7 @@ function zahnreihe(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, vorn: numb
   for (const s of [-1, 1]) {
     let x = luecke / 2
     for (let i = 0; i < breiten.length; i++) {
-      const b = breiten[i]! * 1.02
+      const b = breiten[i]!
       const mx = x + b / 2
       const steigung = Math.atan(15.2 * mx)
       x += b * Math.cos(steigung) + 0.0003
@@ -462,10 +466,10 @@ function zahnreihe(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, vorn: numb
       const krumm = a.zaehne === "schief" ? (wurf(i, s + 5) - 0.5) * 2 : 0
       // Der Bogen folgt dem Lächeln: Zu den Seiten steigen die Zähne leicht an.
       const y = mitteY + (oben ? -hz / 2 : hz / 2) + k.mf.bogen * 0.55 * (mx / m.w) ** 2 * (oben ? 1 : 0.4)
-      const geo = fein ? new RoundedBoxGeometry(b * 0.985, hz, 0.0115, fein === 2 ? 3 : 1, 0.0036) : new THREE.BoxGeometry(b * 0.96, hz, 0.0105)
+      const geo = fein ? new RoundedBoxGeometry(b * (a.zaehne === "schief" ? 0.985 : 1.03), hz, 0.0115, fein === 2 ? 3 : 1, a.zaehne === "schief" ? 0.0032 : 0.0019) : new THREE.BoxGeometry(b * 0.96, hz, 0.0105)
       const gold = a.zaehne === "gold" && oben && s === 1 && i === 2
       const grund: Rgb = gold ? rgb("#d9a53a") : schmelz
-      const hell = 1 - 0.055 * i
+      const hell = 1 - 0.05 * i
       const ort: [number, number, number] = [s * mx, y + krumm * 0.0012, bogen(mx) + krumm * 0.0016]
       netz.form(geo, ort, (p) => {
         const f = oben ? (p.y - ort[1]) / hz + 0.5 : 0.5 - (p.y - ort[1]) / hz
@@ -572,18 +576,24 @@ function ohr(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
 export function baueLid(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
   const um = [18, 30, 60][fein]!
   const { auge: e } = k
-  const r = e.r * 1.07
-  const strich = rgb("#1d1412")
-  netz.gitter(um, 5, (i, j, p) => {
-    const [x0, y0] = k.augenring(s, (i / um) * Math.PI * 2, 0.16)
-    const f = [1, 0.75, 0.5, 0.25, 0][j]!
+  const r = e.r * 1.075
+  const huelle = (x: number, y: number) => e.z + Math.sqrt(Math.max(0, r * r - (Math.abs(x) - e.x) ** 2 - (y - e.y) ** 2))
+  netz.gitter(um, 6, (i, j, p) => {
+    // Reicht über den dunklen Rand des offenen Lids hinaus und läuft in die Haut aus.
+    const [x0, y0] = k.augenring(s, (i / um) * Math.PI * 2, 0.5)
+    const f = [1, 0.84, 0.66, 0.44, 0.2, 0][j]!
     const x = s * e.x + (x0 - s * e.x) * f
     const y = e.y + (y0 - e.y) * f
-    const kugel = e.z + Math.sqrt(Math.max(0, r * r - (Math.abs(x) - e.x) ** 2 - (y - e.y) ** 2))
-    p.set(x, y, mix(kugel, k.tiefe(x, y) + 0.001, weich(0.6, 1, f)))
-  }, (_i, _j, p) => {
-    const mitte = e.y - e.unten * 0.55 + e.neigung * (Math.abs(p.x) - e.x) + 0.35 * ((Math.abs(p.x) - e.x) ** 2) / e.w
-    const c = k.farbe(p.x, e.y + e.oben + 0.012, p.z)
-    return mischRgb(c, strich, (a.wimpern === "keine" ? 0.4 : 0.9) * weich(0.0055, 0.002, Math.abs(p.y - mitte)))
-  }, { rund: true, rau: HAUTRAU, kehre: s < 0 })
+    const haut = k.tiefe(x, y) + 0.003 * weich(1, 0.86, f)
+    p.set(x, y, mix(Math.max(huelle(x, y), haut), haut, weich(0.6, 0.9, f)))
+  }, (_i, _j, p) => k.farbe(p.x, e.y + e.oben + 0.022, p.z), { rund: true, rau: HAUTRAU, kehre: s < 0 })
+  // Der Wimpernkranz liegt als weicher Bogen unten auf dem geschlossenen Lid.
+  const kranz = (t: number) => {
+    const dx = (t * 2 - 1) * e.w * 0.95
+    const x = e.x + dx
+    const y = e.y - e.unten * 0.62 + e.neigung * dx + 0.24 * (dx * dx) / e.w
+    return new THREE.Vector3(s * x, y, Math.max(huelle(x, y), k.tiefe(x, y) + 0.003) + 0.0004)
+  }
+  const dick = a.wimpern === "keine" ? 0.0014 : a.wimpern === "kurz" ? 0.0022 : 0.003
+  netz.schlauch(kranz, (t) => [dick * (0.35 + 0.65 * Math.sin(Math.PI * t)), 0.0016], () => rgb("#2a1a15"), { schritte: [8, 14, 24][fein]!, seiten: 5, rau: 0.7 })
 }

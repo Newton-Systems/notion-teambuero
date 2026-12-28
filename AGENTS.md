@@ -17,7 +17,8 @@ und warte auf die Antwort. Der Ablauf steht in `PROMPTS.md`.
 
 Erhalte diese Punkte bei jeder Änderung und denk neue Funktionen ebenso zu Ende:
 
-- **Idee:** ein lebendiges Puppenhaus. Figuren mit großem Kopf und fein modelliertem Gesicht, matte warme Farben, Blick schräg von oben.
+- **Idee:** ein lebendiges Puppenhaus. Figuren mit großem Kopf und weichen Zügen (große, tief sitzende Augen, runde
+  Nase ohne Kanten, volle Wangen, geschlossenes Lächeln), matte warme Farben, Blick schräg von oben.
 - **Handlungen:** zusehen, Person anklicken (sie winkt, die Kamera folgt), suchen, Avatar gestalten, eigene
   Angaben ändern, feiern lassen, Gong, Drucker, Tür, Lautsprecher und Kaffeemaschine antippen.
 - **Alle sind immer beschäftigt:** Tätigkeiten sind erfunden. Nie anzeigen oder andeuten, wer wirklich online ist oder arbeitet.
