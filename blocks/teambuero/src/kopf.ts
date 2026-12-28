@@ -45,19 +45,21 @@ export const mischRgb = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t),
 interface Schaedelform {
   r: [number, number, number]
   n: number
-  /** Breite auf Höhe des Kiefers im Verhältnis zu den Schläfen. */
+  /** Breite am Kieferwinkel im Verhältnis zu den Schläfen. */
   kiefer: number
+  /** Breite am Kinn, ebenso. */
+  spitz: number
   kinn: number
   stirn: number
 }
 const FORM: Record<Avatar["kopf"], Schaedelform> = {
-  oval: { r: [0.25, 0.35, 0.29], n: 2.3, kiefer: 0.63, kinn: 1, stirn: 1 },
-  rund: { r: [0.268, 0.332, 0.29], n: 2.2, kiefer: 0.74, kinn: 0.9, stirn: 1 },
-  kantig: { r: [0.255, 0.345, 0.29], n: 2.6, kiefer: 0.78, kinn: 1.35, stirn: 1 },
-  breit: { r: [0.28, 0.338, 0.295], n: 2.4, kiefer: 0.76, kinn: 1.15, stirn: 1 },
-  herz: { r: [0.262, 0.345, 0.29], n: 2.25, kiefer: 0.5, kinn: 0.75, stirn: 1.05 },
-  lang: { r: [0.24, 0.372, 0.29], n: 2.35, kiefer: 0.66, kinn: 1.1, stirn: 0.98 },
-  raute: { r: [0.262, 0.35, 0.29], n: 2.2, kiefer: 0.56, kinn: 0.95, stirn: 0.93 },
+  oval: { r: [0.258, 0.342, 0.292], n: 2.35, kiefer: 0.9, spitz: 0.66, kinn: 1, stirn: 0.99 },
+  rund: { r: [0.274, 0.33, 0.292], n: 2.3, kiefer: 0.95, spitz: 0.76, kinn: 0.9, stirn: 0.99 },
+  kantig: { r: [0.26, 0.34, 0.292], n: 2.6, kiefer: 1, spitz: 0.8, kinn: 1.3, stirn: 0.99 },
+  breit: { r: [0.28, 0.334, 0.296], n: 2.45, kiefer: 0.98, spitz: 0.78, kinn: 1.15, stirn: 0.99 },
+  herz: { r: [0.266, 0.338, 0.292], n: 2.3, kiefer: 0.82, spitz: 0.55, kinn: 0.85, stirn: 1.03 },
+  lang: { r: [0.248, 0.36, 0.292], n: 2.4, kiefer: 0.91, spitz: 0.68, kinn: 1.1, stirn: 0.98 },
+  raute: { r: [0.268, 0.342, 0.292], n: 2.3, kiefer: 0.84, spitz: 0.58, kinn: 0.95, stirn: 0.94 },
 }
 
 interface Augenform {
@@ -141,7 +143,9 @@ export function kopfflaeche(a: Avatar) {
   const falten = a.falten / 100
 
   /** Breite des Kopfes je Höhe: oben die Schläfen, unten Kiefer und Kinn. */
-  const breit = (y: number) => (y > 0.02 ? mix(1, f.stirn, weich(0.02, ry * 0.8, y)) : mix(1, kiefer, weich(0.05, -ry * 1.02, y)))
+  const breit = (y: number) => (y > 0 ? mix(1, f.stirn, weich(0, ry * 0.8, y)) : mix(1, kiefer, weich(-0.02, -ry * 0.62, y)) * mix(1, f.spitz / f.kiefer, weich(-ry * 0.46, -ry * 0.98, y)))
+  /** Rundung des waagerechten Schnitts: Der Schädel ist voll, nach vorn zum Kinn läuft der Kiefer spitzer zu. */
+  const rundung = (y: number) => mix(n, n - 0.42, weich(-0.03, -ry * 0.75, y))
 
   const af = AUGE[a.augen]
   const mf = MUND[a.mund]
@@ -185,7 +189,7 @@ export function kopfflaeche(a: Avatar) {
   }
   const lippeUnten = (u: number) => mund.unten * Math.max(0, 1 - Math.abs(u) ** 2.6) ** 0.8
 
-  const hoehenschnitt = (y: number) => Math.max(0, 1 - Math.abs(y / ry) ** (y > 0 ? 2.12 : 2.75)) ** (1 / n)
+  const hoehenschnitt = (y: number) => Math.max(0, 1 - Math.abs(y / ry) ** (y > 0 ? 2.3 : 2.95)) ** (1 / n)
 
   /** Der Schädel ohne Gesichtszüge, für Haare, Mützen und Ohren. Winkel in Grad, 0/90 ist die Nase. */
   const schaedel = (phi: number, theta: number, ziel = new THREE.Vector3()) => {
@@ -198,17 +202,21 @@ export function kopfflaeche(a: Avatar) {
     // Je Höhe ein runder Querschnitt: oben ein gewölbter Schädel, unten ein kräftigerer Kiefer.
     const sx = Math.sin(phi * GRAD)
     const cz = Math.cos(phi * GRAD)
-    const h = hoehenschnitt(y) * (Math.abs(sx) ** n + Math.abs(cz) ** n) ** (-1 / n)
+    const m = rundung(y)
+    const h = hoehenschnitt(y) * (Math.abs(sx) ** m + Math.abs(cz) ** m) ** (-1 / m)
     let z = cz * h * rz
     // Hinten läuft der Schädel in den Nacken aus.
-    if (z < 0) z *= 1.06 - 0.42 * weich(-0.02, -ry, y)
-    return ziel.set(sx * h * rx * breit(y), y, z)
+    if (z < 0) z *= 1.07 - 0.36 * weich(0.04, -ry, y)
+    // Unter dem Kiefer steigt die Linie vom Kinn zum Ohr an.
+    const hoch = 0.115 * weich(0, -0.24, z) * weich(-0.02, -ry * 1.05, y)
+    return ziel.set(sx * h * rx * breit(y), y + hoch, z)
   }
 
   const grund = (x: number, y: number) => {
     const h = hoehenschnitt(y)
-    const rest = h ** n - (Math.abs(x) / (rx * breit(y))) ** n
-    return rest > 0 ? rz * rest ** (1 / n) : 0
+    const m = rundung(y)
+    const rest = h ** m - (Math.abs(x) / (rx * breit(y))) ** m
+    return rest > 0 ? rz * rest ** (1 / m) : 0
   }
 
   const lidrand = (u: number, t: number, seite: "oben" | "unten") => {
@@ -233,7 +241,7 @@ export function kopfflaeche(a: Avatar) {
     z += (0.013 * mark + 0.011 * mf.freude) * glocke(w - 0.15, 0.062, y + 0.078 - 0.012 * mf.freude, 0.045)
     z -= 0.008 * Math.max(0, mark) * glocke(w - 0.17, 0.05, y + 0.178, 0.05)
     // Kinn, Unterlippenfurche.
-    z += 0.026 * kinnkraft * glocke(x, 0.062 * (0.8 + kinnkraft * 0.2), y + ry - 0.052, 0.045)
+    z += 0.033 * kinnkraft * glocke(x, 0.062 * (0.8 + kinnkraft * 0.2), y + ry - 0.052, 0.045)
     z -= 0.006 * glocke(x, 0.05, y - mund.y + mund.unten + mf.unten + 0.018, 0.013)
     if (a.kopf === "kantig") z -= 0.003 * glocke(x, 0.009, y + ry - 0.045, 0.025)
     // Der Mund sitzt auf einer leichten Wölbung.
@@ -248,9 +256,9 @@ export function kopfflaeche(a: Avatar) {
     const ein = weich(nase.wurzel + 0.055, nase.wurzel - 0.012, y)
     const s = (0.0165 + 0.0085 * t) * nase.b
     const hoch = nase.hoehe * (0.2 + 0.64 * t ** 1.15) + nf.hoecker * Math.exp(-(((t - 0.42) / 0.2) ** 2))
-    z += hoch * ein * ab * Math.exp(-((Math.abs(x) / s) ** 2.2))
+    z += hoch * 0.92 * ein * ab * Math.exp(-((Math.abs(x) / (s * 1.08)) ** 1.9))
     const sr = nf.spitzenradius * 1.15
-    z += nf.spitze * 1.15 * glocke(x, sr, y - ny - nf.stups, sr * (y < ny + nf.stups ? 0.72 : 1.05))
+    z += nf.spitze * 0.95 * glocke(x, sr, y - ny - nf.stups, sr * (y < ny + nf.stups ? 0.72 : 1.05))
     z += nase.hoehe * 0.6 * weich(ny - 0.034, ny - 0.018, y) * glocke(w - 0.0305 * nase.b, 0.0148 * nase.b, y - ny + 0.007, 0.0175)
     z -= 0.0045 * glocke(w - 0.05 * nase.b, 0.007, y - ny + 0.006, 0.016)
 

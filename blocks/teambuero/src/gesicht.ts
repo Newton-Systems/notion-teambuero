@@ -2,6 +2,7 @@ import * as THREE from "three"
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
 import type { Avatar } from "./avatar"
 import { bartmaske } from "./bart"
+import { halsweite, KOPFMASS } from "./koerper"
 import { klemme, mischRgb, mix, rausch, rgb, weich, wurf, type Flaeche, type Rgb } from "./kopf"
 
 /** Wie fein gebaut wird: 0 für die Figur im Büro, 1 für kleine Bilder, 2 für das große Modell im Baukasten. */
@@ -207,16 +208,18 @@ export function baueGesicht(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
 }
 
 function hals(netz: Netz, a: Avatar, k: Flaeche) {
-  const stark = { schmal: 0.9, mittel: 1, kraeftig: 1.1, sportlich: 1.12, rundlich: 1.08 }[a.statur] * (a.figur === "tailliert" ? 0.9 : 1)
+  const r0 = halsweite(a) / KOPFMASS
   const s = 26
   const r = 9
   netz.gitter(s, r, (i, j, v) => {
     const w = (i / s) * Math.PI * 2
     const t = j / (r - 1)
-    const rad = mix(0.118, 0.108, t) * stark
+    // Oben unter dem Kiefer etwas weiter, unten verschwindet er schlank im Kragen.
+    const rad = r0 * (1 + 0.07 * weich(0.35, 0, t) - 0.07 * weich(0.35, 0.6, t))
     // Zwei Sehnen laufen vom Ohr zum Brustbein.
-    const sehne = 0.006 * Math.exp(-(((Math.abs(Math.sin(w)) - mix(0.86, 0.3, t)) / 0.16) ** 2)) * (Math.cos(w) > 0 ? 1 : 0)
-    v.set(Math.sin(w) * (rad + sehne), mix(-0.16, -0.64, t), Math.cos(w) * (rad * 0.98 + sehne) - 0.045 + t * 0.012)
+    const sehne = 0.006 * Math.exp(-(((Math.abs(Math.sin(w)) - mix(0.86, 0.3, t)) / 0.16) ** 2)) * (Math.cos(w) > 0 ? weich(0.7, 0.4, t) : 0)
+    // Der Hals steigt vom Rücken schräg nach vorn auf.
+    v.set(Math.sin(w) * (rad + sehne), mix(-0.12, -0.52, t), Math.cos(w) * (rad * 1.02 + sehne) - mix(0.052, 0.029, weich(0, 0.5, t)))
   }, (_i, j) => mischRgb(k.haut, k.schatten, 0.34 * weich(0.75, 0.1, j / (r - 1))), { rund: true, rau: HAUTRAU })
 }
 
@@ -508,8 +511,8 @@ function ohr(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit, s: number) {
     new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s * (Math.PI / 2 - ab), 0, "YXZ")).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), s * 0.16)),
     new THREE.Vector3(gross, gross, gross),
   )
-  const B = 0.041
-  const H = 0.066
+  const B = 0.046
+  const H = 0.076
   const umriss = (w: number): [number, number] => {
     const c = Math.cos(w)
     const d = Math.sin(w)

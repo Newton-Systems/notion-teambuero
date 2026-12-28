@@ -96,6 +96,8 @@ Nutze vorhandene Datenbanken und Spalten der Person. Zugeordnet wird in den Bloc
 - Speichern läuft nacheinander (`warteschlange` in `useTeam.ts`), sonst entstehen doppelte Zeilen. Sind nicht alle Zeilen gelesen,
   wird keine neue angelegt.
 - Höchstens zwei WebGL-Flächen: das Büro und das unsichtbare Atelier. Jedes weitere Bild kommt als Kopie aus `atelier.ts`.
+- Kopfform steht in `kopf.ts` (`FORM`), Halsweite und Kopfgröße in `koerper.ts` (`halsweite`, `KOPFMASS`). Haare, Bart, Brille und
+  Kragen richten sich danach. Wer die Kopflage ändert, prüft auch die Handziele in `haltung.ts` und die Ausschnitte in `atelier.ts`.
 - Figuren und Möbel sind zusammengefügte Geometrie mit Farben an den Ecken. Kein eigenes Material je Teil, sonst ruckelt es.
 - Die Schattenkarte wird nur bei Lichtwechsel neu berechnet. Bewegte Figuren haben einen weichen Fleck unter sich.
 - Abläufe sind Generatoren. Wer aus einer Szene fällt, muss über `entlasse` zurück in den eigenen Tag. Requisiten,

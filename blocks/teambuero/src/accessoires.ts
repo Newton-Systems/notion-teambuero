@@ -75,7 +75,9 @@ export function baueBrille(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
     // Bügel mit Scharnier, hinter dem Ohr nach unten gebogen.
     const an = rand(0.42)
     const ohr = k.schaedel(s * 92, 92)
-    const buegel = new THREE.CatmullRomCurve3([an, new THREE.Vector3(mix(an.x, ohr.x, 0.62) + s * 0.03, an.y - 0.002, mix(an.z, ohr.z, 0.34)), new THREE.Vector3(ohr.x + s * 0.011, an.y - 0.004, ohr.z + 0.05), new THREE.Vector3(ohr.x + s * 0.006, an.y - 0.016, ohr.z - 0.03), new THREE.Vector3(ohr.x - s * 0.006, an.y - 0.07, ohr.z - 0.075)])
+    // Er folgt der Schläfe, statt seitlich abzustehen.
+    const schlaefe = k.schaedel(s * 62, 88)
+    const buegel = new THREE.CatmullRomCurve3([an, new THREE.Vector3(s * Math.max(Math.abs(schlaefe.x) + 0.009, Math.abs(mix(an.x, ohr.x, 0.45))), an.y - 0.002, schlaefe.z), new THREE.Vector3(ohr.x + s * 0.011, an.y - 0.004, ohr.z + 0.05), new THREE.Vector3(ohr.x + s * 0.006, an.y - 0.016, ohr.z - 0.03), new THREE.Vector3(ohr.x - s * 0.006, an.y - 0.07, ohr.z - 0.075)])
     netz.schlauch((t) => buegel.getPoint(t), (t) => (metall ? [0.0034, 0.0034] : [0.0042, mix(0.0085, 0.006, t)]), (t) => ton(buegel.getPoint(t)), { schritte: [6, 12, 26][fein]!, seiten: [4, 6, 8][fein]!, oben: new THREE.Vector3(0, 1, 0), rau })
     if (fein && metall) {
       netz.form(new THREE.SphereGeometry(1, 10, 8), [s * (0.024 * nase.b + 0.006), y0 - 0.018, k.tiefe(0.026 * nase.b, y0 - 0.018) + 0.006], [0.78, 0.72, 0.66], { skala: [0.0045, 0.0105, 0.0065], rot: [0, s * 0.7, s * 0.25], rau: 0.2 })

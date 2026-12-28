@@ -98,7 +98,7 @@ export function stelle(m: Koerper, dt: number, sitzZiel: number, gleichtakt: num
       neigung = -0.05
       break
     case "denken":
-      R = { an: [-0.035, 1.09, 0.17], pol: [-0.6, -1, 0.3] }
+      R = { an: [-0.035, 1.055, 0.18], pol: [-0.6, -1, 0.3] }
       L = { an: [-0.02, sitzt ? platte : 0.8, 0.2] }
       kx = -0.06
       kz = 0.1 + sin(z * 0.8) * 0.04
@@ -116,7 +116,7 @@ export function stelle(m: Koerper, dt: number, sitzZiel: number, gleichtakt: num
     case "trinken": {
       const p = (m.seit % 5.2) / 5.2
       const schluck = welle(p, 0.12, 0.26, 0.42, 0.56)
-      R = { an: [-0.12 + schluck * 0.095, 0.86 + schluck * 0.24, 0.25 - schluck * 0.045], pol: [-1, -1, 0] }
+      R = { an: [-0.12 + schluck * 0.095, 0.86 + schluck * 0.205, 0.25 - schluck * 0.03], pol: [-1, -1, 0] }
       if (sitzt) L = { an: [0.1, platte, 0.25] }
       kipp = -schluck * 0.75
       kx = -schluck * 0.14
@@ -127,14 +127,14 @@ export function stelle(m: Koerper, dt: number, sitzZiel: number, gleichtakt: num
     case "essen": {
       const p = (m.seit % 3.4) / 3.4
       const biss = welle(p, 0.1, 0.3, 0.42, 0.62)
-      R = { an: [-0.1 + biss * 0.08, platte + 0.05 + biss * 0.3, 0.27 - biss * 0.07], pol: [-1, -1, 0] }
+      R = { an: [-0.1 + biss * 0.08, platte + 0.05 + biss * 0.265, 0.27 - biss * 0.055], pol: [-1, -1, 0] }
       L = { an: [0.1, platte, 0.25] }
       kx = 0.1 + (biss > 0.5 ? 0 : sin(z * 9) * 0.03)
       schnell = 8
       break
     }
     case "telefonieren":
-      R = { an: [-0.15, 1.19, 0.06], pol: [-1, -0.8, 0.2] }
+      R = { an: [-0.168, 1.16, 0.06], pol: [-1, -0.8, 0.2] }
       L = { an: [0.14 + sin(z * 1.7) * 0.05, 0.86 + sin(z * 2.3) * 0.06, 0.24] }
       ky += sin(z * 0.9) * 0.2
       kz = -0.08
@@ -333,8 +333,8 @@ export function stelle(m: Koerper, dt: number, sitzZiel: number, gleichtakt: num
       break
     }
     case "staunen":
-      R = { an: [-0.15, 1.13, 0.13], pol: [-1, -0.8, 0] }
-      L = { an: [0.15, 1.13, 0.13], pol: [1, -0.8, 0] }
+      R = { an: [-0.17, 1.1, 0.14], pol: [-1, -0.8, 0] }
+      L = { an: [0.17, 1.1, 0.14], pol: [1, -0.8, 0] }
       kx = -0.14
       neigung = -0.06
       schnell = 16

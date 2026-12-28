@@ -10,6 +10,8 @@ import { klemme, mischRgb, mix, rausch, rgb, weich, type Rgb } from "./kopf"
 
 export const HUEFTE = 0.5
 export const HALS = 1.0
+/** Der Kopf wird in seinem eigenen Maß gebaut und dann auf den Körper gesetzt. */
+export const KOPFMASS = 0.76
 
 type V2 = [number, number]
 const mal = (c: Rgb, f: number): Rgb => [c[0] * f, c[1] * f, c[2] * f]
@@ -28,11 +30,14 @@ export function masse(a: Avatar) {
 }
 type Masse = ReturnType<typeof masse>
 
+/** Halber Durchmesser des Halses. Kragen, Schal und Kette richten sich danach. */
+export const halsweite = (a: Avatar) => 0.106 * { schmal: 0.93, mittel: 1, kraeftig: 1.09, sportlich: 1.09, rundlich: 1.07 }[a.statur] * (a.figur === "tailliert" ? 0.87 : 1)
+
 /** Abstand der Schultergelenke von der Mitte. */
-export const schulterweite = (m: Masse) => 0.178 * m.schulter + 0.006
+export const schulterweite = (m: Masse) => 0.186 * m.schulter + 0.006
 
 /** Oberfläche des Rumpfs: halbe Breite sowie Tiefe vorn und hinten je Höhe. */
-function rumpfform(m: Masse, weite = 0) {
+function rumpfform(m: Masse, hals: number, weite = 0) {
   const stufen: [y: number, b: number, vorn: number, hinten: number][] = [
     [0.44, 0.09 * m.huefte, 0.075, 0.09],
     [0.475, 0.15 * m.huefte, 0.108, 0.122],
@@ -41,11 +46,12 @@ function rumpfform(m: Masse, weite = 0) {
     [0.67, 0.147 * m.taille, 0.104 + m.bauch * 0.95, 0.1],
     [0.75, 0.158 * mix(m.taille, m.brust, 0.6), 0.11 + m.bauch * 0.5 + m.busen * 0.7, 0.108],
     [0.82, 0.168 * m.brust, 0.114 * m.brust ** 0.5 + m.busen, 0.112],
-    [0.88, 0.175 * m.schulter, 0.104 * m.brust ** 0.5 + m.busen * 0.35, 0.108],
-    [0.922, 0.172 * m.schulter, 0.085, 0.098],
-    [0.953, 0.139 * m.schulter, 0.07, 0.086],
-    [0.978, 0.092, 0.064, 0.077],
-    [0.992, 0.079, 0.06, 0.072],
+    [0.88, 0.182 * m.schulter, 0.108 * m.brust ** 0.5 + m.busen * 0.35, 0.114],
+    [0.922, 0.18 * m.schulter, 0.098, 0.112],
+    // Vom Hals fallen die Schultern schräg ab.
+    [0.953, Math.max(0.155 * m.schulter, hals + 0.03), Math.max(0.088, hals - 0.006), Math.max(0.112, hals + 0.022)],
+    [0.978, hals + 0.021, hals - 0.006, hals + 0.018],
+    [0.992, hals + 0.004, hals - 0.01, hals + 0.013],
   ]
   const lese = (y: number) => {
     const t = klemme(y, stufen[0]![0], stufen.at(-1)![0])
@@ -129,7 +135,8 @@ export function baueRumpf(netz: Netz, a: Avatar, fein: Feinheit) {
   const m = masse(a)
   const st = stoffe(a)
   const dick = ["pulli", "rolli", "hoodie", "blazer"].includes(a.oberteil) ? 0.008 : 0.002
-  const r = rumpfform(m, dick)
+  const hals = halsweite(a)
+  const r = rumpfform(m, hals, dick)
   const um = [26, 44, 96][fein]!
   const reihen = [18, 30, 72][fein]!
   const strick = a.oberteil === "pulli" || a.oberteil === "rolli"
@@ -162,11 +169,12 @@ export function baueRumpf(netz: Netz, a: Avatar, fein: Feinheit) {
     return mal(leib, 0.97 + 0.06 * rausch(w * 9, p.y * 40))
   }, { rund: true, rau: 0.88, kehre: true })
 
-  // Haut im Ausschnitt.
+  // Haut im Ausschnitt. Unter Kragen und Kapuze liegt dort Stoff.
+  const darunter = { rolli: st.oben, hoodie: mal(st.oben, 0.7), hemd: st.oben, blazer: st.hemd }[a.oberteil as "rolli"] ?? st.haut
   netz.gitter(um, 5, (i, j, p) => {
     const w = (i / um) * Math.PI * 2
     r.punkt(w, [0.9, 0.93, 0.958, 0.982, 0.992][j]!, -dick - 0.0045, p)
-  }, () => st.haut, { rund: true, rau: 0.52, kehre: true })
+  }, () => darunter, { rund: true, rau: darunter === st.haut ? 0.52 : 0.88, kehre: true })
 
   const kante = (dicke: number, farbe: Rgb, ab = 0, hoch = 0) => {
     const n = [20, 32, 64][fein]!
@@ -227,9 +235,9 @@ export function baueRumpf(netz: Netz, a: Avatar, fein: Feinheit) {
       netz.gitter(n, 9, (i, j, p) => {
         const w = (i / n) * Math.PI * 2
         const v = [0, 0.3, 0.6, 0.9, 1, 0.9, 0.5, 0.1, 0.02][j]!
-        const ab = [0.004, 0.001, 0, 0.002, 0.007, 0.0135, 0.0155, 0.0165, 0.006][j]!
-        const rr = 0.088 + ab + (fein === 2 ? 0.0016 * rippe(w) : 0)
-        p.set(Math.sin(w) * rr, 0.972 + v * 0.085, Math.cos(w) * rr - 0.026 + v * 0.008)
+        const ab = [0.022, 0.007, 0.002, 0.003, 0.007, 0.0135, 0.0155, 0.0165, 0.006][j]!
+        const rr = hals + 0.007 + ab + (fein === 2 ? 0.0016 * rippe(w) : 0)
+        p.set(Math.sin(w) * rr, 0.948 + v * 0.1, Math.cos(w) * rr - 0.012 + v * 0.002)
       }, (i, j) => mal(st.oben, (fein === 2 ? 0.8 + 0.2 * rippe((i / n) * Math.PI * 2) : 0.95) * (j === 8 ? 0.6 : 1)), { rund: true, rau: 0.9 })
       break
     }
@@ -242,9 +250,9 @@ export function baueRumpf(netz: Netz, a: Avatar, fein: Feinheit) {
         const v = (j / t) * Math.PI * 2
         const hinten = 0.5 - 0.5 * Math.cos(w)
         const g = mix(0.022, 0.05, hinten ** 1.4)
-        const rr = 0.102 + 0.02 * hinten
+        const rr = hals + 0.018 + 0.016 * hinten
         const f = 1 + 0.12 * Math.sin(w * 5 + v * 2) * hinten
-        p.set(Math.sin(w) * (rr * 1.12 + Math.cos(v) * g * f), 0.955 + 0.024 * hinten + Math.sin(v) * g * 0.92 * f, Math.cos(w) * (rr + Math.cos(v) * g * f) - 0.026)
+        p.set(Math.sin(w) * (rr * 1.12 + Math.cos(v) * g * f), 0.955 + 0.024 * hinten + Math.sin(v) * g * 0.92 * f, Math.cos(w) * (rr + Math.cos(v) * g * f) - 0.012)
       }, (i, j) => {
         const v = (j / t) * Math.PI * 2
         return mal(st.oben, Math.cos(v) < -0.2 ? 0.62 : 0.92 + 0.08 * Math.sin((i / n) * 30))
@@ -263,13 +271,13 @@ export function baueRumpf(netz: Netz, a: Avatar, fein: Feinheit) {
       flicken(netz, r, fein, viereck(-0.0145, 0.0145, 0.492, 0.945), 0.0035, mal(st.oben, 0.93))
       for (let i = 0; i < 6; i++) knopf(netz, r, 0, 0.53 + i * 0.075, 0.0055, st.hell)
       flicken(netz, r, fein, (u, v) => [0.075 * m.brust + (u - 0.5) * 0.058, mix(0.768, 0.832, v) - (v < 0.3 ? (1 - v / 0.3) * 0.009 * (1 - Math.abs(u * 2 - 1)) * -1 : 0)], 0.0035, (_u, v) => mal(st.oben, v > 0.82 ? 0.75 : 0.9))
-      kragen(netz, fein, r, mischRgb(st.oben, st.hell, 0.35))
+      kragen(netz, fein, r, hals, mischRgb(st.oben, st.hell, 0.35))
       break
     case "blazer": {
       // Hemd und Aufschläge.
       flicken(netz, r, fein, (u, v) => [(u * 2 - 1) * mix(0.004, 0.07, v), mix(0.7, 0.975, v)], 0.0012, st.hemd)
       for (const y of [0.76, 0.82, 0.88]) knopf(netz, r, 0, y, 0.0035, [0.7, 0.68, 0.63], 0.0048)
-      kragen(netz, fein, r, st.hemd)
+      kragen(netz, fein, r, hals, st.hemd)
       const rever = mal(st.oben, 0.8)
       for (const s of [-1, 1]) {
         flicken(netz, r, fein, (u, v) => {
@@ -308,8 +316,9 @@ function guertel(netz: Netz, r: Rumpf, fein: Feinheit, y: number, h: number, c: 
   netz.gitter(n, 4, (i, j, p) => r.punkt((i / n) * Math.PI * 2, y + [-1, -0.8, 0.8, 1][j]! * h * 0.5, j === 0 || j === 3 ? 0 : ab, p), () => c, { rund: true, rau: 0.7, kehre: true })
 }
 
-function kragen(netz: Netz, fein: Feinheit, r: Rumpf, c: Rgb) {
+function kragen(netz: Netz, fein: Feinheit, r: Rumpf, hals: number, c: Rgb) {
   const n = [18, 30, 60][fein]!
+  const stoff = new THREE.Vector3()
   // Steg am Hals und umgeschlagener Kragen, vorn offen mit zwei Spitzen.
   netz.gitter(n + 1, 7, (i, j, p) => {
     const u = i / n
@@ -318,30 +327,37 @@ function kragen(netz: Netz, fein: Feinheit, r: Rumpf, c: Rgb) {
     const spitze = weich(0.13, 0, rand)
     const hinten = 0.5 - 0.5 * Math.cos(w)
     const hoch = mix(0.982, 1.024, weich(0, 0.7, hinten))
-    const [v, ab] = [[-0.6, 0.0], [0, 0.002], [1, 0.003], [1.06, 0.008], [0.86, 0.0135], [0.1, 0.02], [-0.45, 0.024]][j] as V2
-    const rr = 0.087 + ab
-    const tief = j > 4 ? spitze * (j === 6 ? 0.036 : 0.014) : 0
-    p.set(Math.sin(w) * rr * (1 + (j > 4 ? 0.12 * spitze : 0)), mix(0.965, hoch, klemme(v, -1, 1.1)) - tief, Math.cos(w) * rr - 0.022)
+    const [v, ab] = [[-0.6, 0.0], [0, 0.002], [1, 0.003], [1.06, 0.008], [0.9, 0.0135], [0.5, 0.022], [0.16, 0.028]][j] as V2
+    const rr = hals + 0.005 + ab
+    const tief = j > 4 ? spitze * (j === 6 ? 0.048 : 0.02) : 0
+    p.set(Math.sin(w) * rr * (1 + (j > 4 ? 0.12 * spitze : 0)), mix(0.965, hoch, klemme(v, -1, 1.1)) - tief, Math.cos(w) * rr - 0.01)
     if (j > 3) {
       const z = r.vorn(p.x, Math.min(0.975, p.y)) + 0.0125
       if (p.z > 0) p.z = Math.max(p.z, z)
+      // Seitlich und im Nacken liegt der Umschlag auf der Schulter auf.
+      const l = Math.hypot(p.x, p.z)
+      r.punkt(Math.atan2(p.x, p.z), Math.min(0.99, p.y), 0.006, stoff)
+      const f = klemme(Math.hypot(stoff.x, stoff.z), l, l + 0.012) / l
+      p.x *= f
+      p.z *= f
     }
   }, (_i, j) => mal(c, j < 3 ? 0.72 : 1), { rau: 0.85 })
 }
 
 function extra(netz: Netz, a: Avatar, r: Rumpf, st: Stoffe, fein: Feinheit) {
   const c = st.extra
+  const hals = halsweite(a)
   switch (a.extra) {
     case "schal": {
       const n = [22, 40, 90][fein]!
       const t = [6, 10, 20][fein]!
       const franse = mischRgb(c, [1, 0.96, 0.9], 0.35)
-      for (const [y, rr, g, k] of [[0.985, 0.118, 0.034, 0], [1.022, 0.109, 0.028, 0.5]] as const)
+      for (const [y, rr, g, k] of [[0.972, hals + 0.034, 0.033, 0], [1.004, hals + 0.026, 0.026, 0.5]] as const)
         netz.gitter(n, t + 1, (i, j, p) => {
           const w = (i / n) * Math.PI * 2
           const v = (j / t) * Math.PI * 2
           const f = 1 + 0.16 * Math.sin(v * 3 + w * 2 + k * 8) + 0.05 * Math.sin(w * 11)
-          p.set(Math.sin(w) * (rr + Math.cos(v) * g * f) * 1.06, y + Math.sin(v) * g * f + 0.012 * Math.cos(w + 2.6 + k), Math.cos(w) * (rr + Math.cos(v) * g * f) - 0.02)
+          p.set(Math.sin(w) * (rr + Math.cos(v) * g * f) * 1.06, y + Math.sin(v) * g * f + 0.012 * Math.cos(w + 2.6 + k), Math.cos(w) * (rr + Math.cos(v) * g * f) - 0.01)
         }, (i, j) => mal(c, 0.76 + 0.26 * (0.5 + 0.5 * Math.sin((j / t) * Math.PI * 6 + (i / n) * Math.PI * 4 + k * 8))), { rund: true, rau: 0.92 })
       const x = 0.062
       flicken(netz, r, fein, (u, v) => [x + (u - 0.5) * 0.06 + (1 - v) * 0.014, mix(0.7, 0.97, v)], 0.016, (u, v) => (v < 0.24 && v > 0.12 ? franse : mal(c, 0.82 + 0.18 * Math.cos(u * 19))), { wulst: 0.006, rau: 0.92 })
@@ -367,7 +383,7 @@ function extra(netz: Netz, a: Avatar, r: Rumpf, st: Stoffe, fein: Feinheit) {
       const n = [11, 21, 33][fein]!
       for (let i = 0; i < n; i++) {
         const w = mix(-1.35, 1.35, i / (n - 1))
-        const x = Math.sin(w) * 0.088
+        const x = Math.sin(w) * (hals + 0.004)
         const y = 0.972 - 0.085 * Math.cos(w) ** 1.4
         const g = (0.0058 + 0.0036 * Math.cos(w)) * (fein === 0 ? 1.6 : 1)
         netz.form(new THREE.SphereGeometry(g, fein === 2 ? 14 : 8, fein === 2 ? 10 : 6), [x, y, Math.abs(w) > 1.2 ? 0.03 : r.vorn(x, y) + g * 0.8], c, { rau: 0.18 })
@@ -376,7 +392,7 @@ function extra(netz: Netz, a: Avatar, r: Rumpf, st: Stoffe, fein: Feinheit) {
     }
     case "ausweis": {
       for (const s of [-1, 1]) {
-        const k = new THREE.CatmullRomCurve3([V(s * 0.082, 0.975, 0.02), V(s * 0.066, 0.92, r.vorn(0.066, 0.92) + 0.006), V(s * 0.035, 0.8, r.vorn(0.035, 0.8) + 0.007), V(s * 0.004, 0.7, r.vorn(0, 0.7) + 0.01)])
+        const k = new THREE.CatmullRomCurve3([V(s * (hals + 0.004), 0.975, 0.02), V(s * 0.066, 0.92, r.vorn(0.066, 0.92) + 0.006), V(s * 0.035, 0.8, r.vorn(0.035, 0.8) + 0.007), V(s * 0.004, 0.7, r.vorn(0, 0.7) + 0.01)])
         netz.schlauch((t) => k.getPoint(t), () => [0.0062, 0.0014], () => c, { schritte: [6, 10, 20][fein]!, seiten: 5, oben: V(0, 0, 1), rau: 0.7 })
       }
       const z = r.vorn(0, 0.66) + 0.012

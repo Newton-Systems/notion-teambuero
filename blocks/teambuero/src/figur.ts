@@ -5,7 +5,7 @@ import { baueBart } from "./bart"
 import { Bau } from "./bau"
 import { baueGesicht, baueLid, Netz, type Feinheit } from "./gesicht"
 import { baueHaare } from "./haare"
-import { baueArm, baueBein, baueRumpf, HALS, HUEFTE, masse, schulterweite } from "./koerper"
+import { baueArm, baueBein, baueRumpf, HALS, HUEFTE, KOPFMASS, masse, schulterweite } from "./koerper"
 import { kopfflaeche, weich } from "./kopf"
 import type { Farbe } from "./stil"
 
@@ -18,9 +18,8 @@ export { HALS, HUEFTE }
 export type { Feinheit }
 const HANDY: Farbe = "#3a3532"
 
-/** Der Kopf wird in seinem eigenen Maß gebaut und dann auf den Körper gesetzt. */
-export const KOPFMASS = 0.72
-export const KOPFMITTE = 0.31
+/** Höhe der Kopfmitte über dem Halsansatz. */
+export const KOPFMITTE = 0.283
 /** Abstand der Gelenke: Schulter bis Ellbogen und Hüfte bis Knie. */
 export const OBERARM = 0.17
 export const OBERSCHENKEL = 0.235

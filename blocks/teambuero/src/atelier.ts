@@ -2,6 +2,7 @@ import * as THREE from "three"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
 import { alsText, type Avatar } from "./avatar"
 import { baueFigur, HUEFTE, imRollstuhl, type Feinheit, type Figurteile } from "./figur"
+import { weich } from "./kopf"
 import { feinesMaterial } from "./stil"
 
 /**
@@ -11,14 +12,14 @@ import { feinesMaterial } from "./stil"
 
 /** Bildausschnitte: Höhe der Mitte über dem Hals (am Kopf) oder dem Boden, halbe Höhe des Bilds, Drehung. */
 const SICHTEN = {
-  kopf: { ab: "hals", mitte: 0.315, weite: 0.36, dreh: 0.36 },
-  gesicht: { ab: "hals", mitte: 0.285, weite: 0.27, dreh: 0.22 },
-  augen: { ab: "hals", mitte: 0.325, weite: 0.17, dreh: 0.08 },
-  nase: { ab: "hals", mitte: 0.245, weite: 0.115, dreh: 0.5 },
-  mund: { ab: "hals", mitte: 0.165, weite: 0.115, dreh: 0.1 },
-  ohr: { ab: "hals", mitte: 0.275, weite: 0.17, dreh: 0.95 },
-  haare: { ab: "hals", mitte: 0.27, weite: 0.45, dreh: 0.62 },
-  bart: { ab: "hals", mitte: 0.2, weite: 0.24, dreh: 0.42 },
+  kopf: { ab: "hals", mitte: 0.288, weite: 0.376, dreh: 0.36 },
+  gesicht: { ab: "hals", mitte: 0.257, weite: 0.282, dreh: 0.22 },
+  augen: { ab: "hals", mitte: 0.299, weite: 0.178, dreh: 0.08 },
+  nase: { ab: "hals", mitte: 0.214, weite: 0.12, dreh: 0.5 },
+  mund: { ab: "hals", mitte: 0.13, weite: 0.12, dreh: 0.1 },
+  ohr: { ab: "hals", mitte: 0.246, weite: 0.178, dreh: 0.95 },
+  haare: { ab: "hals", mitte: 0.241, weite: 0.47, dreh: 0.62 },
+  bart: { ab: "hals", mitte: 0.167, weite: 0.251, dreh: 0.42 },
   oberkoerper: { ab: "boden", mitte: 0.78, weite: 0.42, dreh: 0.36 },
   beine: { ab: "boden", mitte: 0.27, weite: 0.34, dreh: 0.5 },
   ganz: { ab: "boden", mitte: 0.83, weite: 0.92, dreh: 0.36 },
@@ -100,6 +101,8 @@ export function neuesModell(avatar: Avatar, fein: Feinheit = 2, nurKopf = false)
 /** Zeichnet ein Modell in eine sichtbare Fläche. */
 export function zeichneModell(ziel: HTMLCanvasElement, gruppe: THREE.Object3D, mitte: number, weite: number) {
   const { szene, nimm } = holen()
+  // Ganz nah dreht sich der Kopf um die Nase statt um die Körpermitte. Sonst rutscht sie aus dem Bild.
+  gruppe.position.x = -0.21 * Math.sin(gruppe.rotation.y) * weich(0.17, 0.125, weite)
   szene.add(gruppe)
   const bild = nimm(ziel.width, ziel.height, mitte, weite)
   szene.remove(gruppe)

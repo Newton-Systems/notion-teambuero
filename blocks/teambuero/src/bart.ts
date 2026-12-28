@@ -77,7 +77,7 @@ export function baueBart(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
     const relief = rausch(s, p.y * 9) * 0.6 + rausch(s * 2.6, p.y * 20) * 0.4 - 0.5
     const kinn = weich(k.mund.y - 0.03, kinnY + 0.04, p.y)
     // An den Wangen liegt der Bart an, zum Kinn wird er voller.
-    const fuelle = lang > 0.05 ? mix(0.32, 1, weich(-0.05, -0.27, p.y)) : 1
+    const fuelle = lang > 0.05 ? mix(0.2, 1, weich(-0.06, -0.27, p.y)) : 1
     p.addScaledVector(n, (dick * fuelle * (1 + relief * 0.62) * m ** 0.6 + mehr) * (1 + (lang ? 0.35 * kinn : 0)))
     if (lang) {
       const zug = kinn * m * weich(-0.02, 0.14, p.z)

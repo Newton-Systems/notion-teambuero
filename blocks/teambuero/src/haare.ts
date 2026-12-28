@@ -70,6 +70,8 @@ interface Schale {
   rau?: number
   weit?: number
 }
+/** Im Nacken wird kurzes Haar nach unten dünner, statt an einer Kante zu enden. */
+const nacken = (phi: number) => weich(100, 145, Math.abs(phi))
 function schale(netz: Netz, k: Flaeche, fein: Feinheit, ton: ReturnType<typeof haarton>, linie: Linie, dicke: (phi: number, theta: number, p: THREE.Vector3) => number, { fluss = wirbel, rillen = 0.3, oben = () => 0, zacken = 1.5, rau = 0.5, schief }: Schale & { schief?: (phi: number) => number } = {}) {
   const spalten = [44, 90, 220][fein]!
   const reihen = [13, 26, 62][fein]!
@@ -84,13 +86,13 @@ function schale(netz: Netz, k: Flaeche, fein: Feinheit, ton: ReturnType<typeof h
     k.schaedel(phi, theta, p)
     const s = fluss(p)
     const r = rausch(s * 0.5, v * 1.5) * 0.65 + rausch(s * 1.6 + 5, v * 2.5) * 0.35 - 0.5
-    const auslauf = Math.sqrt(Math.max(0, 1 - v ** 9)) * (oben(phi) > 0 ? Math.sqrt(klemme(v * 7)) : 1)
+    const auslauf = Math.sqrt(Math.max(0, 1 - v ** mix(9, 2.6, nacken(phi)))) * (oben(phi) > 0 ? Math.sqrt(klemme(v * 7)) : 1)
     const d = dicke(phi, theta, p)
     nach(k, p, j === reihen - 1 || d < 0 ? -0.012 : (d * (1 + r * rillen) + 0.003) * auslauf - 0.002)
   }, (i, j, p) => {
-    const [, , v] = lage(i, j)
+    const [phi, , v] = lage(i, j)
     const c = ton(fluss(p), v, p)
-    return mischRgb(c, k.haut, 0.5 * weich(0.92, 1, v))
+    return mischRgb(c, k.haut, 0.5 * weich(mix(0.92, 0.84, nacken(phi)), 1, v))
   }, { rund: true, rau, ohne: (i, j, p) => dicke(lage(i, j)[0], 0, p) < 0 })
 }
 
@@ -374,7 +376,7 @@ export function baueHaare(netz: Netz, a: Avatar, k: Flaeche, fein: Feinheit) {
       viele(40, 0.014, 0.005, (_i, u, z) => {
         const phi = (u * 2 - 1) * 150
         const ziel = a.frisur === "dutt" ? 24 : 60
-        return [[phi, auf(HOCH, phi) - 6, 0.004], [phi * 1.05, mix(auf(HOCH, phi), ziel, 0.5), 0.026 * fuelle], [Math.sign(phi) * (165 + z(1) * 12), ziel, 0.03]]
+        return [[phi, auf(HOCH, phi) - 11, -0.006], [phi * 1.05, mix(auf(HOCH, phi), ziel, 0.5), 0.026 * fuelle], [Math.sign(phi) * (165 + z(1) * 12), ziel, 0.03]]
       })
       const band = rgb(a.extrafarbe)
       if (a.frisur === "dutt" && !buegel && !flach) {
