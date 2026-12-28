@@ -289,7 +289,7 @@ export function stelle(m: Koerper, dt: number, sitzZiel: number, gleichtakt: num
     case "tanzen": {
       // Alle tanzen auf denselben Schlag, aber jede Person auf ihre Art.
       const g = gleichtakt * 6.6
-      const a = m.art % 3
+      const a = Math.floor(m.art) % 3
       const w = sin(g)
       hoch = Math.abs(sin(g)) * 0.03
       dreh = sin(g / 2) * (a === 1 ? 0.5 : 0.25)
