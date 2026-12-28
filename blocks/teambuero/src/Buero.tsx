@@ -30,6 +30,7 @@ export function Buero({ team }: { team: Team }) {
   const [zoom, setZoom] = useState(1)
   const [herz, setHerz] = useState<{ x: number; y: number; nr: number } | null>(null)
   const [format, setFormat] = useState(0)
+  const [geschichte, setGeschichte] = useState<string | null>(null)
   const [meldung, setMeldung] = useState<string | null>(null)
   const [kann] = useState(kannZeichnen)
   const breite = useBreite(raum)
@@ -63,8 +64,9 @@ export function Buero({ team }: { team: Team }) {
         zeige: (id) => b.zeigeAuf(id),
         katze: () => setHerz({ ...b.katzenplatz(), nr: Date.now() }),
         zoom: setZoom,
+        geschichte: setGeschichte,
       },
-      { katze: CONFIG.katze, tageslicht: CONFIG.tageslicht, gespraeche: CONFIG.gespraeche },
+      { katze: CONFIG.katze, tageslicht: CONFIG.tageslicht, geschichten: CONFIG.geschichten, gespraeche: CONFIG.gespraeche },
     )
     buehne.current = b
     const mass = () => {
@@ -206,10 +208,21 @@ export function Buero({ team }: { team: Team }) {
 
       {kann && (
         <nav className="unten">
-          <div className="zoom glas">
-            <button aria-label="Verkleinern" onClick={() => buehne.current?.zoome(0.75)}><Zeichen art="minus" /></button>
-            <button aria-label="Vergrößern" onClick={() => buehne.current?.zoome(1.33)}><Zeichen art="plus" /></button>
-            <button className="ueber" onClick={() => { setOffen(null); buehne.current?.uebersicht() }}><Zeichen art="ganz" /><span>Übersicht</span></button>
+          <div className="leiste">
+            <div className="zoom glas">
+              <button aria-label="Verkleinern" onClick={() => buehne.current?.zoome(0.75)}><Zeichen art="minus" /></button>
+              <button aria-label="Vergrößern" onClick={() => buehne.current?.zoome(1.33)}><Zeichen art="plus" /></button>
+              <button className="ueber" onClick={() => { setOffen(null); buehne.current?.uebersicht() }}><Zeichen art="ganz" /><span>Übersicht</span></button>
+            </div>
+            {CONFIG.geschichten && !ruhig && (
+              <button className="rund glas feiern" aria-label="Feiern" title="Feiern" onClick={() => buehne.current?.feiere()}><Zeichen art="feiern" /></button>
+            )}
+            {geschichte && !ruhig && !tafelOffen && (
+              <button className="geschichte glas" title="Hinfahren und zusehen" onClick={() => buehne.current?.zurGeschichte()}>
+                <i aria-hidden="true" />
+                <span>{geschichte}</span>
+              </button>
+            )}
           </div>
           {schmal && abteilungen.length > 1 && (
             <div className="spruenge">

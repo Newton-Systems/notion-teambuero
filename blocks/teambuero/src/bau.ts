@@ -20,6 +20,7 @@ export class Bau {
   private flecken: THREE.BufferGeometry[] = []
   private himmel: THREE.BufferGeometry[] = []
   private schirme: THREE.BufferGeometry[] = []
+  private scheine: THREE.BufferGeometry[] = []
   private lage = new THREE.Matrix4()
 
   /** Alles in `tun` wird verschoben und um die Hochachse gedreht gebaut. */
@@ -61,11 +62,26 @@ export class Bau {
     this.glas.push(this.setze(einfarbig(new THREE.BoxGeometry(...mass), alsFarbe(farbe)), ort))
   }
 
-  /** Fläche, die selbst leuchtet: Fensterscheiben folgen der Tageszeit, Bildschirme bleiben hell. */
-  leuchte(ort: V3, mass: V3, art: "himmel" | "schirm", rot: V3 = [0, 0, 0]) {
-    const geo = new THREE.BoxGeometry(...mass).toNonIndexed()
+  /** Fensterscheibe, ihre Farbe folgt der Tageszeit. */
+  fenster(ort: V3, mass: V3) {
+    this.himmel.push(this.setze(new THREE.BoxGeometry(...mass).toNonIndexed(), ort))
+  }
+
+  /** Bildschirm mit lebendigem Bild. `nummer` sagt, wessen Bild er zeigt. Schaut nach +z, mit `rot` anders. */
+  schirm(ort: V3, breite: number, hoehe: number, nummer: number, rot: V3 = [0, 0, 0]) {
+    this.schirme.push(this.leuchtflaeche(breite, hoehe, nummer, rot, ort))
+  }
+
+  /** Lichtschein eines Bildschirms auf dem Tisch davor. */
+  schein(ort: V3, breite: number, tiefe: number, nummer: number) {
+    this.scheine.push(this.leuchtflaeche(breite, tiefe, nummer, [-Math.PI / 2, 0, 0], ort))
+  }
+
+  private leuchtflaeche(b: number, h: number, nummer: number, rot: V3, ort: V3) {
+    const geo = new THREE.PlaneGeometry(b, h)
     geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)))
-    ;(art === "himmel" ? this.himmel : this.schirme).push(this.setze(geo, ort))
+    geo.setAttribute("nummer", new THREE.BufferAttribute(new Float32Array(4).fill(nummer), 1))
+    return this.setze(geo, ort)
   }
 
   /** Weicher Kontaktschatten auf dem Boden. */
@@ -91,6 +107,7 @@ export class Bau {
       flecken: zusammen(this.flecken),
       himmel: zusammen(this.himmel),
       schirme: zusammen(this.schirme),
+      scheine: zusammen(this.scheine),
     }
   }
 }

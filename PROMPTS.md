@@ -75,7 +75,7 @@ Richte den Notion Custom Block aus https://github.com/Newton-Systems/notion-team
 ## 3. Büro anpassen
 
 ```text
-Lies AGENTS.md. Ändere das Teambüro so: [z. B. Titel „Studio Nord“, eigene Sätze in den Sprechblasen, ohne Katze,
+Lies AGENTS.md. Ändere das Teambüro so: [z. B. Titel „Studio Nord“, eigene Sätze in den Sprechblasen, ohne Katze oder ohne Geschichten,
 nur Personen mit einer Zeile in der Datenbank].
 
 Das meiste davon steht in blocks/teambuero/src/config.ts. Führe am Ende "npm run check" aus und zeig mir das Ergebnis
@@ -92,7 +92,17 @@ von der Seite, im Rollstuhl und mit jeder Kopfbedeckung. Prüfe Möbel im Quer- 
 hindurchläuft. Vorhandene Avatare dürfen sich nicht ändern.
 ```
 
-## 5. Fehler finden
+## 5. Neue Geschichte
+
+```text
+Lies AGENTS.md. Erfinde im Teambüro diese kleine Geschichte: [z. B. Jemand bringt eine Pflanze mit, und alle suchen
+den besten Platz].
+
+Schreib sie wie die anderen in blocks/teambuero/src/geschichten.ts. Sie darf nicht nach einem echten Ereignis klingen,
+etwa Geburtstag oder Kündigung. Prüfe sie im Quer- und Hochformat, mit 2 und mit 100 Personen und mitten im Abbruch.
+```
+
+## 6. Fehler finden
 
 ```text
 Lies AGENTS.md. Beim Teambüro passiert Folgendes: [Beschreibung, Fehlermeldung oder Screenshot].

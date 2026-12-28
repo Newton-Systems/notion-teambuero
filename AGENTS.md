@@ -17,11 +17,16 @@ und warte auf die Antwort. Der Ablauf steht in `PROMPTS.md`.
 
 Erhalte diese Punkte bei jeder Änderung und denk neue Funktionen ebenso zu Ende:
 
-- **Idee:** ein lebendiges Puppenhaus. Rundliche Figuren mit großem Kopf, matte warme Farben, Blick schräg von oben.
-- **Handlungen:** zusehen, Person anklicken (sie winkt, die Kamera folgt), suchen, Avatar gestalten, eigene Angaben ändern.
+- **Idee:** ein lebendiges Puppenhaus. Figuren mit großem Kopf und fein modelliertem Gesicht, matte warme Farben, Blick schräg von oben.
+- **Handlungen:** zusehen, Person anklicken (sie winkt, die Kamera folgt), suchen, Avatar gestalten, eigene
+  Angaben ändern, feiern lassen, Gong, Drucker, Tür, Lautsprecher und Kaffeemaschine antippen.
 - **Alle sind immer beschäftigt:** Tätigkeiten sind erfunden. Nie anzeigen oder andeuten, wer wirklich online ist oder arbeitet.
-- **Avatare für alle:** Hauttöne, Haare, Kopfbedeckungen und Rollstuhl gehören zur Grundausstattung. Nichts davon wird an ein
-  Geschlecht gebunden. Zufällige Avatare tragen keine religiösen Zeichen und keinen Rollstuhl, das wählt jede Person selbst.
+- **Avatare für alle:** Hauttöne, Haare, Kopfbedeckungen und Rollstuhl gehören zur Grundausstattung und stehen
+  allen offen. Nur der Startpunkt richtet sich nach dem Vornamen: Endung „a“ weiblich, sonst männlich. Standard- und
+  gewürfelte Avatare tragen keine religiösen Zeichen und keinen Rollstuhl, das wählt jede Person selbst.
+- **Geschichten:** 13 kleine Handlungen mit Anfang, Höhepunkt und Ende. Texte dürfen nie nach echten Ereignissen klingen
+  (Geburtstag, Beförderung, Kündigung), die Namen sind echt.
+- **Abteilungen:** nur eine Schrift auf dem Holzboden, keine farbigen Flächen.
 - **Kleinigkeiten:** Wanduhr und Licht folgen der Uhrzeit, die Katze schnurrt beim Anklicken, beim Tischtennis fliegt ein Ball.
 
 ## Zuerst lesen
@@ -46,14 +51,17 @@ Custom Blocks sind in der Beta. Verlass dich nicht auf dein Vorwissen, sondern l
 
 | Datei | Inhalt |
 | --- | --- |
-| `config.ts` | Titel, wer erscheint, wer was ändern darf, Gespräche, Katze, Tageslicht |
+| `config.ts` | Titel, wer erscheint, wer was ändern darf, Gespräche, Geschichten, Katze, Tageslicht |
 | `useTeam.ts`, `team.ts` | Mitglieder und Zeilen lesen, zusammenführen, speichern |
 | `App.tsx`, `Buero.tsx` | Ladezustand, Oberfläche rund um das Büro |
 | `Karte.tsx`, `Liste.tsx`, `Baukasten.tsx` | Karte einer Person, Suche, Avatar-Baukasten |
 | `avatar.ts` | Alle Auswahlmöglichkeiten, Würfeln, Umwandlung in Text und zurück |
-| `figur.ts` | Baut die Figur aus einfachen Formen |
+| `figur.ts` | Körper und Kleidung als ein `SkinnedMesh` mit Knochen |
+| `kopf.ts`, `gesicht.ts`, `haare.ts`, `bart.ts`, `accessoires.ts` | Kopfform, Augen, Nase, Mund, Zähne, Haare, Bart, Brille und mehr |
+| `haltung.ts` | Alle Haltungen, Arme und Beine per inverser Kinematik |
 | `grundriss.ts`, `moebel.ts` | Räume, Tische, Wegenetz, Möbel |
-| `alltag.ts`, `requisiten.ts` | Was die Figuren tun, was sie in der Hand halten, die Katze |
+| `alltag.ts`, `geschichten.ts` | Tagesablauf, Begegnungen, Katze; die 13 Geschichten |
+| `kulisse.ts`, `requisiten.ts` | Bildschirme, Laptops, Gong, Konfetti und Dampf; Dinge in der Hand |
 | `buehne.ts`, `tageslicht.ts` | Zeichnen, Kamera, Eingaben, Namensschilder, Licht |
 | `atelier.ts` | Porträts und Vorschaubilder für den Baukasten |
 | `bau.ts`, `stil.ts` | Formen zusammenfügen, Farben |
@@ -90,11 +98,14 @@ Nutze vorhandene Datenbanken und Spalten der Person. Zugeordnet wird in den Bloc
 - Höchstens zwei WebGL-Flächen: das Büro und das unsichtbare Atelier. Jedes weitere Bild kommt als Kopie aus `atelier.ts`.
 - Figuren und Möbel sind zusammengefügte Geometrie mit Farben an den Ecken. Kein eigenes Material je Teil, sonst ruckelt es.
 - Die Schattenkarte wird nur bei Lichtwechsel neu berechnet. Bewegte Figuren haben einen weichen Fleck unter sich.
+- Abläufe sind Generatoren. Wer aus einer Szene fällt, muss über `entlasse` zurück in den eigenen Tag. Requisiten,
+  Laptops und Bildschirme dabei zurücksetzen.
+- Alle Bildschirme sind ein Zeichenaufruf, alle Teilchen auch. Der Zustand steckt in einer kleinen Textur.
 - Neue Möbel brauchen ein Hindernis im Wegenetz und, wenn jemand sie nutzen soll, einen `Ort` in `grundriss.ts`.
 - Das Mausrad allein gehört der Notion-Seite. Gezoomt wird mit Strg/⌘, zwei Fingern oder Knöpfen.
 - Der Block richtet sich nach seiner Breite (`SCHMAL` in `Buero.tsx`), nicht nach dem Gerät. Hochkant gibt es einen eigenen
   Grundriss und eine eigene Kamera.
-- Außer Sicht und bei „Bewegung reduzieren“ steht das Büro still.
+- Außer Sicht und bei „Bewegung reduzieren“ steht das Büro still. Dann fehlen auch Feiern-Knopf und Geschichten-Zeile.
 - Für Finger: Ziele ab 42 Pixeln, Eingabefelder ab 16 Pixeln Schrift, nichts nur über Hover.
 - Kein `<form>`, keine fremden Bilder, Schriften oder 3D-Modelle, keine Passwörter oder API-Schlüssel in `blocks/`.
 - `workers.json` aufheben, aber nicht ins Repo legen. Ohne die Datei legt der nächste Deploy einen zweiten Worker an.

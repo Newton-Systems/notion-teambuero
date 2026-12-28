@@ -24,6 +24,9 @@ export const CONFIG = {
   /** Die Bürokatze. */
   katze: true,
 
+  /** Kleine Handlungsstränge, zum Beispiel Kuchen, Tischtennis oder ein streikender Drucker. */
+  geschichten: true,
+
   /** Was in Sprechblasen steht, wenn sich zwei unterhalten. Eine leere Liste schaltet die Blasen ab. */
   gespraeche: [
     ["Kaffee?", "Immer."],

@@ -1,10 +1,12 @@
 import * as THREE from "three"
-import { Alltag, dreheZu, GROESSE, type Mensch, type Requisit } from "./alltag"
+import { Alltag, type Mensch } from "./alltag"
 import { zufallAus, type Avatar } from "./avatar"
 import { fleckTextur } from "./bau"
 import { baueFigur, imRollstuhl } from "./figur"
-import { planeBuero, RICHTUNG, WANDHOEHE, Wegenetz, type Abteilung, type Plan } from "./grundriss"
-import { baueKatze, requisiten } from "./requisiten"
+import { planeBuero, WANDHOEHE, Wegenetz, type Abteilung, type Plan } from "./grundriss"
+import { GROESSE } from "./haltung"
+import { Kulisse } from "./kulisse"
+import { baueKatze, requisiten, TRAGEN, type Requisit } from "./requisiten"
 import { farbe, figurMaterial, koerperMaterial } from "./stil"
 import { lichtUm } from "./tageslicht"
 
@@ -23,6 +25,14 @@ interface Melder {
   zeige(id: string | null): void
   katze(): void
   zoom(stufe: number): void
+  geschichte(titel: string | null): void
+}
+
+interface Wahl {
+  katze: boolean
+  tageslicht: boolean
+  geschichten: boolean
+  gespraeche: readonly (readonly string[])[]
 }
 
 const SICHT = {
@@ -31,6 +41,7 @@ const SICHT = {
   hoch: { azimut: 0.21, hoehe: 0.84 },
 }
 const NAH = 30
+const AUSLOESER = [["gong", "geschafft", -0.45], ["drucker", "drucker", -0.1], ["lautsprecher", "tanz", -0.1], ["tuer", "paket", 0.9], ["maschine", "verschuettet", 0.15]] as const
 
 /** Zeichnet das Büro und führt die Kamera. React sagt nur, wer da ist und wer ausgewählt ist. */
 export class Buehne {
@@ -44,7 +55,6 @@ export class Buehne {
   private readonly schattenMaterial = new THREE.MeshBasicMaterial({ color: "#1d1210", alphaMap: this.fleck, transparent: true, opacity: 0.42, depthWrite: false })
   private readonly lampenMaterial = new THREE.MeshBasicMaterial({ color: "#ffb765", map: this.fleck, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
   private readonly himmel = new THREE.MeshBasicMaterial({ color: "#a9cbe6" })
-  private readonly schirme = new THREE.MeshBasicMaterial({ color: "#a9d4f2" })
   private readonly sonne = new THREE.DirectionalLight("#ffffff", 2)
   private readonly umgebung = new THREE.HemisphereLight("#ffffff", "#8a6a55", 1.4)
   private readonly dinge = requisiten(this.material)
@@ -54,13 +64,15 @@ export class Buehne {
   private readonly ball: THREE.Mesh
   private readonly katze = baueKatze(this.material)
   private readonly blob: THREE.BufferGeometry
-  private readonly schilder = new Map<string, { schild: HTMLElement; blase: HTMLElement }>()
+  private readonly schilder = new Map<string, { schild: HTMLElement; blase: HTMLElement; zeichen: HTMLElement }>()
   private readonly schatten = new Map<string, THREE.Mesh>()
   private readonly gehalten = new Map<string, { art: Requisit; ding: THREE.Mesh }>()
 
   private plan: Plan | null = null
   private netz: Wegenetz | null = null
   private alltag: Alltag | null = null
+  private kulisse: Kulisse | null = null
+  private titel: string | null = null
   private koepfe = new Map<string, Kopf>()
   private hochkant = false
   private breite = 1
@@ -84,23 +96,18 @@ export class Buehne {
   private readonly aufraeumer: (() => void)[] = []
   private uhrzeiger: { stunde: THREE.Object3D; minute: THREE.Object3D } | null = null
   private minuteZuletzt = -1
-  private mieze = { x: 2, z: 2, blick: 0, weg: [] as { x: number; z: number }[], ruht: 6, takt: 0, schnurrt: 0, zufall: zufallAus(String(Math.random())) }
   private zeiger = new Map<number, { x: number; y: number }>()
   private gezogen = 0
   private readonly leinwand: HTMLCanvasElement
   private readonly ebene: HTMLElement
   private readonly melder: Melder
-  private readonly mitKatze: boolean
-  private readonly mitTageslicht: boolean
-  private readonly gespraeche: readonly string[][]
+  private readonly wahl: Wahl
 
-  constructor(leinwand: HTMLCanvasElement, ebene: HTMLElement, melder: Melder, wahl: { katze: boolean; tageslicht: boolean; gespraeche: readonly string[][] }) {
+  constructor(leinwand: HTMLCanvasElement, ebene: HTMLElement, melder: Melder, wahl: Wahl) {
     this.leinwand = leinwand
     this.ebene = ebene
     this.melder = melder
-    this.mitKatze = wahl.katze
-    this.mitTageslicht = wahl.tageslicht
-    this.gespraeche = wahl.gespraeche
+    this.wahl = wahl
     this.renderer = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, alpha: true, powerPreference: "low-power" })
     this.renderer.setPixelRatio(this.dichte)
     this.renderer.localClippingEnabled = true
@@ -120,7 +127,7 @@ export class Buehne {
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: "#fff6e4" }))
     this.ball.visible = false
     this.szene.add(this.ring, this.ball)
-    if (this.mitKatze) this.szene.add(this.katze.gruppe)
+    if (wahl.katze) this.szene.add(this.katze.gruppe)
 
     this.lausche()
     this.licht()
@@ -138,11 +145,12 @@ export class Buehne {
     this.plan = plan
     this.netz = new Wegenetz(plan)
     this.baueRaum(plan)
-    this.alltag = new Alltag(plan, this.netz, this.gespraeche)
+    this.kulisse = new Kulisse(plan, this.material, this.dinge)
+    this.szene.add(this.kulisse.gruppe)
+    this.alltag = new Alltag(plan, this.netz, this.kulisse, this.wahl)
     for (const k of koepfe) this.stelleAuf(k)
     this.alltag.beginne()
-    const p = this.netz.freierPunkt(this.mieze.zufall)
-    Object.assign(this.mieze, p, { weg: [], ruht: 4 })
+    this.kulisse.beruhige()
     this.richteLicht(plan)
     this.passeEin()
     if (erstesMal) {
@@ -167,8 +175,10 @@ export class Buehne {
     schild.textContent = k.name.length > 28 ? `${k.name.slice(0, 27).trimEnd()}…` : k.name
     const blase = document.createElement("div")
     blase.className = "blase"
-    this.ebene.append(schild, blase)
-    this.schilder.set(k.id, { schild, blase })
+    const zeichen = document.createElement("div")
+    zeichen.className = "zeichenblase"
+    this.ebene.append(schild, blase, zeichen)
+    this.schilder.set(k.id, { schild, blase, zeichen })
   }
 
   setzeAvatar(id: string, avatar: Avatar) {
@@ -178,6 +188,7 @@ export class Buehne {
     k.avatar = avatar
     this.menschen.remove(m.teile.gruppe)
     m.teile.weg()
+    this.gehalten.get(id)?.ding.removeFromParent()
     this.gehalten.delete(id)
     const teile = baueFigur(avatar, this.figurMaterial)
     this.menschen.add(teile.gruppe)
@@ -201,7 +212,6 @@ export class Buehne {
     netz(moebel.koerper, this.material, true)
     netz(moebel.flecken, this.schattenMaterial, false, 1)
     netz(moebel.himmel, this.himmel)
-    netz(moebel.schirme, this.schirme)
     netz(moebel.glas, this.glas, false, 5)
 
     const boden = new THREE.Mesh(new THREE.PlaneGeometry(plan.b, plan.t).rotateX(-Math.PI / 2).translate(plan.b / 2, 0, plan.t / 2), new THREE.MeshLambertMaterial({ map: dielen(plan.b, plan.t) }))
@@ -225,7 +235,7 @@ export class Buehne {
     kasten(0.03, 0.12, plan.t, 0.015, 0.06, plan.t / 2, "leiste")
 
     for (const b of plan.bereiche) {
-      const m = schriftflaeche(b.name, { hoehe: 0.66, farbe: "rgba(255,255,255,.88)", breiteste: b.b - 0.5, punkt: true })
+      const m = schriftflaeche(b.name, { hoehe: 0.74, farbe: "rgba(255,255,255,.97)", breiteste: b.b - 0.5, punkt: true })
       m.rotation.x = -Math.PI / 2
       m.position.set(b.x + 0.28 + m.userData.breite / 2, 0.027, b.z + b.t - 0.42)
       m.renderOrder = 2
@@ -271,11 +281,13 @@ export class Buehne {
 
   private raeumeAus() {
     this.szene.remove(this.buero)
+    this.kulisse?.weg()
+    this.kulisse = null
     this.buero.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return
       o.geometry.dispose()
       const m = o.material as THREE.MeshLambertMaterial
-      if (![this.material, this.glas, this.schattenMaterial, this.lampenMaterial, this.himmel, this.schirme].includes(m as never)) {
+      if (![this.material, this.glas, this.schattenMaterial, this.lampenMaterial, this.himmel].includes(m as never)) {
         m.map?.dispose()
         m.dispose()
       }
@@ -309,7 +321,7 @@ export class Buehne {
 
   private licht() {
     const jetzt = new Date()
-    const l = lichtUm(this.mitTageslicht ? jetzt.getHours() + jetzt.getMinutes() / 60 : 12)
+    const l = lichtUm(this.wahl.tageslicht ? jetzt.getHours() + jetzt.getMinutes() / 60 : 12)
     this.sonne.color.set(l.sonne)
     this.sonne.intensity = l.staerke
     this.umgebung.color.set(l.oben)
@@ -317,6 +329,7 @@ export class Buehne {
     this.umgebung.intensity = l.umgebung
     this.himmel.color.set(l.himmel)
     this.lampenMaterial.opacity = l.lampen
+    this.kulisse?.setzeDunkel(l.lampen)
     if (this.plan) {
       const weit = Math.hypot(this.plan.b, this.plan.t) + 10
       const r = new THREE.Vector3(Math.cos(l.richtung) * 0.62, l.hoehe, Math.sin(l.richtung) * 0.62).normalize()
@@ -562,21 +575,55 @@ export class Buehne {
   }
 
   private tippe(p: { x: number; y: number }, weite: number) {
-    const k = this.aufBild(this.mieze.x, 0.25, this.mieze.z)
-    if (this.mitKatze && Math.hypot(k.x - p.x, k.y - p.y) < Math.max(16, this.zoom * 0.28)) {
-      this.mieze.schnurrt = 3.2
-      this.mieze.ruht = 5
-      this.mieze.weg = []
+    const mieze = this.alltag?.katze
+    const k = mieze && this.aufBild(mieze.x, mieze.y + 0.25, mieze.z)
+    if (k && Math.hypot(k.x - p.x, k.y - p.y) < Math.max(16, this.zoom * 0.28)) {
+      this.alltag!.kraule()
       this.melder.katze()
       this.starte()
       return
     }
-    this.melder.tippe(this.naechster(p, weite))
+    const wer = this.naechster(p, weite)
+    const was = wer ? null : this.ausloeser(p)
+    if (was && !this.ruhig && this.alltag!.wuensche(was)) return
+    this.melder.tippe(wer)
+  }
+
+  /** Dinge zum Antippen: Der Gong löst eine Feier aus, der Drucker streikt und so weiter. */
+  private ausloeser(p: { x: number; y: number }): string | null {
+    const fest = this.plan?.fest
+    if (!fest || !this.wahl.geschichten) return null
+    for (const [was, name, hoch] of AUSLOESER) {
+      const f = fest[was]
+      if (!f) continue
+      const b = this.aufBild(f.x, f.y + hoch, f.z)
+      if (Math.hypot(b.x - p.x, b.y - p.y) < Math.max(14, this.zoom * 0.4)) return name
+    }
+    return null
+  }
+
+  /** Feiern auf Knopfdruck, nur im eigenen Bild. */
+  feiere() {
+    const { alltag, plan } = this
+    if (!alltag || !plan || this.ruhig) return
+    // Dort, wo die Kamera gerade hinschaut.
+    alltag.feiere(this.istUebersicht() ? { x: plan.b / 2, z: plan.t / 2 } : this.blickZiel)
+  }
+
+  /** Fährt dorthin, wo gerade etwas passiert. */
+  zurGeschichte() {
+    const s = this.alltag?.geschichte()
+    if (!s) return
+    this.folgt = false
+    this.blickZiel.set(s.ort.x, 0, s.ort.z)
+    this.zoomZiel = Math.max(this.zoomZiel, Math.min(this.hochkant ? 74 : 84, Math.max(56, this.grundzoom * 1.9)))
+    this.melder.zoom(this.zoomZiel / this.grundzoom)
+    this.starte()
   }
 
   private schwebe(p: { x: number; y: number }) {
     const id = this.naechster(p, 26)
-    this.leinwand.style.cursor = id ? "pointer" : ""
+    this.leinwand.style.cursor = id || this.ausloeser(p) ? "pointer" : ""
     if (id !== this.gezeigt) this.melder.zeige(id)
   }
 
@@ -588,7 +635,8 @@ export class Buehne {
 
   /** Wo die Katze gerade ist, für das Herzchen. */
   katzenplatz() {
-    return this.aufBild(this.mieze.x, 0.6, this.mieze.z)
+    const k = this.alltag?.katze
+    return k ? this.aufBild(k.x, k.y + 0.6, k.z) : { x: 0, y: 0 }
   }
 
   /* ---------- Bild für Bild ---------- */
@@ -629,9 +677,11 @@ export class Buehne {
     }
     if (!this.ruhig) {
       alltag.schritt(dt)
-      alltag.sprich()
-      this.bewegeKatze(dt)
+      const titel = alltag.geschichte()?.titel ?? null
+      if (titel !== this.titel) this.melder.geschichte((this.titel = titel))
     }
+    this.kulisse!.zeichne(this.ruhig ? 0 : dt, alltag, this.zoom, this.dichte)
+    this.zeichneKatze()
     this.halteDinge()
     this.spieleBall()
 
@@ -677,16 +727,16 @@ export class Buehne {
       s.position.set(m.x, 0.03, m.z)
       s.renderOrder = 2
       const alt = this.gehalten.get(m.id)
-      if (alt?.art === m.requisit) continue
+      if (alt?.art === m.haelt) continue
       alt?.ding.removeFromParent()
       this.gehalten.delete(m.id)
-      if (!m.requisit) continue
-      const ding = this.dinge.neu(m.requisit)
-      ding.position.set(-0.03, -0.37, 0)
-      // Der Arm zeigt nach vorn, das Ding soll aufrecht bleiben.
-      ding.rotation.x = 1.15
-      m.teile.armR.add(ding)
-      this.gehalten.set(m.id, { art: m.requisit, ding })
+      if (!m.haelt) continue
+      const ding = this.dinge.neu(m.haelt)
+      const [x, y, z, ...dreh] = TRAGEN[m.haelt] ?? [0, 0, 0]
+      ding.position.set(x, y, z)
+      ding.rotation.set(dreh[0] ?? 0, dreh[1] ?? 0, dreh[2] ?? 0)
+      ;(TRAGEN[m.haelt] ? m.teile.leib : m.hand).add(ding)
+      this.gehalten.set(m.id, { art: m.haelt, ding })
     }
   }
 
@@ -696,7 +746,7 @@ export class Buehne {
     if (!spiel) return
     const [a, b] = spiel
     // Ein Hin und Her im Takt der Schläge, mit einem Aufsprung auf jeder Seite.
-    const t = (((a.takt * 4.6) / (Math.PI * 2)) % 1 + 1) % 1
+    const t = (((a.takt * 4.6 + a.art) / (Math.PI * 2)) % 1 + 1) % 1
     const hin = t < 0.5 ? t * 2 : 2 - t * 2
     const weg = 0.22 + hin * 0.56
     const teil = t < 0.5 ? t * 2 : t * 2 - 1
@@ -704,37 +754,20 @@ export class Buehne {
     this.ball.position.set(a.x + (b.x - a.x) * weg + Math.sin(a.takt * 0.9) * 0.2, hoch + 0.04, a.z + (b.z - a.z) * weg)
   }
 
-  private bewegeKatze(dt: number) {
-    if (!this.mitKatze) return
-    const k = this.mieze
-    k.takt += dt
-    k.schnurrt = Math.max(0, k.schnurrt - dt)
-    const ziel = k.weg[0]
-    if (ziel) {
-      const [dx, dz] = [ziel.x - k.x, ziel.z - k.z]
-      const d = Math.hypot(dx, dz)
-      const s = 0.95 * dt
-      if (d > 0.02) k.blick = dreheZu(k.blick, RICHTUNG(dx, dz), dt * 8)
-      if (d <= s) {
-        k.x = ziel.x
-        k.z = ziel.z
-        k.weg.shift()
-        if (!k.weg.length) k.ruht = 6 + k.zufall() * 16
-      } else {
-        k.x += (dx / d) * s
-        k.z += (dz / d) * s
-      }
-    } else if ((k.ruht -= dt) < 0) k.weg = this.netz!.weg(k, this.netz!.freierPunkt(k.zufall)).slice(1, -1)
+  private zeichneKatze() {
+    const k = this.alltag!.katze
+    if (!k) return
     const { gruppe, beine, schwanz, kopf, rumpf } = this.katze
-    const laeuft = k.weg.length > 0
-    const sitzt = !laeuft
-    gruppe.position.set(k.x, sitzt ? -0.07 : 0, k.z)
+    const laeuft = k.lage === "steht"
+    const sitzt = k.lage === "sitzt"
+    const liegt = k.lage === "liegt"
+    gruppe.position.set(k.x, k.y - (sitzt ? 0.07 : liegt ? 0.11 : 0), k.z)
     gruppe.rotation.y = k.blick
     gruppe.scale.setScalar(1.15)
-    beine.forEach((b, i) => (b.rotation.x = laeuft ? Math.sin(k.takt * 11 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.55 : i < 2 ? -1.1 : 1.1))
+    beine.forEach((b, i) => (b.rotation.x = laeuft ? (k.weg.length ? Math.sin(k.takt * 11 + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.55 : i < 2 ? -0.7 : 0.7) : (i < 2 ? -1.1 : 1.1) - (k.tippt && i < 2 ? Math.max(0, Math.sin(k.takt * 9 + i * Math.PI)) * 0.5 : 0)))
     schwanz.rotation.z = Math.sin(k.takt * (k.schnurrt ? 6 : 1.6)) * 0.4
-    schwanz.rotation.x = sitzt ? -0.9 : -0.1
-    kopf.rotation.y = sitzt ? Math.sin(k.takt * 0.5) * 0.5 : 0
+    schwanz.rotation.x = liegt ? -1.5 : sitzt ? -0.9 : -0.1
+    kopf.rotation.y = laeuft ? 0 : Math.sin(k.takt * 0.5) * (liegt ? 0.2 : 0.5)
     kopf.rotation.z = k.schnurrt ? Math.sin(k.takt * 3) * 0.2 : 0
     rumpf.scale.setScalar(1 + (k.schnurrt ? Math.sin(k.takt * 40) * 0.015 : Math.sin(k.takt * 2) * 0.012))
   }
@@ -764,6 +797,14 @@ export class Buehne {
           inhalt.append(wer, m.text)
           e.blase.replaceChildren(inhalt)
         }
+      }
+      if (e.zeichen.dataset.an !== String(!!m.zeichen)) {
+        e.zeichen.dataset.an = String(!!m.zeichen)
+        if (m.zeichen) e.zeichen.textContent = m.zeichen
+      }
+      if (m.zeichen) {
+        const q = this.aufBild(m.x, (m.teile.leib.position.y + 1.72) * GROESSE, m.z)
+        e.zeichen.style.transform = `translate(${(q.x + (m.text ? 0 : 14)).toFixed(1)}px, ${(q.y - (m.text ? 58 : 2)).toFixed(1)}px)`
       }
       // Die Blase bleibt ganz im Bild.
       if (m.text) {
@@ -829,7 +870,7 @@ function dielen(b: number, t: number): THREE.Texture {
 function schriftflaeche(text: string, w: { hoehe: number; farbe: string; breiteste: number; punkt?: boolean }): THREE.Mesh {
   const c = document.createElement("canvas")
   const x = c.getContext("2d")!
-  const schrift = "600 66px ui-sans-serif, system-ui, 'Segoe UI', sans-serif"
+  const schrift = "700 66px ui-sans-serif, system-ui, 'Segoe UI', sans-serif"
   x.font = schrift
   x.letterSpacing = "5px"
   const gross = text.toLocaleUpperCase("de")

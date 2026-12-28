@@ -38,11 +38,7 @@ const PALETTE = {
 export type Farbname = keyof typeof PALETTE
 export type Farbe = Farbname | `#${string}`
 
-/** Farben der Abteilungsflächen, der Reihe nach vergeben. */
-const FLAECHEN = ["#a58cb3", "#c9838f", "#7a9a80", "#d0956f", "#8b9fb4", "#c6a566", "#73a39f", "#b18a7c"] as const
-
 export const farbe = (f: Farbe) => new THREE.Color(f.startsWith("#") ? f : PALETTE[f as Farbname])
-export const flaeche = (nummer: number): Farbe => FLAECHEN[nummer % FLAECHEN.length]!
 
 /** Das eine Material aller Körper. Die Farbe steckt in den Eckpunkten, deshalb genügt ein Zeichenaufruf je Gruppe. */
 export const koerperMaterial = () => new THREE.MeshLambertMaterial({ vertexColors: true })

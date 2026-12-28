@@ -170,6 +170,20 @@ body {
   background: #ffffff;
   rotate: 45deg;
 }
+.zeichenblase {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  opacity: 0;
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%));
+  transition: opacity 0.18s;
+}
+.zeichenblase[data-an="true"] {
+  opacity: 1;
+}
 .blase-inhalt {
   position: relative;
   max-width: 220px;
@@ -351,6 +365,50 @@ body {
   padding: 0 10px;
   border-radius: 9px;
   font-weight: 550;
+}
+.leiste {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+}
+.feiern svg {
+  color: #d9622f;
+}
+.geschichte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px 0 12px;
+  border-radius: 19px;
+  font-weight: 550;
+  animation: herein 0.35s ease-out;
+}
+.geschichte span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.geschichte i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d9622f;
+  animation: pocht 1.8s ease-in-out infinite;
+}
+@keyframes herein {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pocht {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
 }
 .hinweis {
   position: absolute;
@@ -873,6 +931,10 @@ body {
   align-items: start;
   padding-left: 12px;
 }
+[data-schmal] .leiste {
+  padding-right: 12px;
+  box-sizing: border-box;
+}
 [data-schmal] .spruenge {
   display: flex;
   gap: 7px;
@@ -949,6 +1011,7 @@ body {
   .neben,
   .ich,
   .zoom button,
+  .geschichte,
   .spruenge button,
   .reiter button {
     min-height: 44px;
@@ -1034,7 +1097,7 @@ body {
 }
 
 /* Handy quer: Karte und Baukasten nutzen die Breite. */
-@media (max-height: 430px) {
+@media (max-height: 430px) and (min-width: 500px) {
   .tafel {
     top: 10px;
     max-height: calc(100% - 20px);
@@ -1047,6 +1110,13 @@ body {
   }
   [data-schmal] .baukasten {
     grid-template: 100% / 2fr 3fr;
+  }
+}
+
+/* Schmaler, niedriger Block: Die Knöpfe unter der Figur stehen nebeneinander. */
+@media (max-height: 430px) and (max-width: 499px) {
+  [data-schmal] .modelltaten {
+    flex-direction: row;
   }
 }
 

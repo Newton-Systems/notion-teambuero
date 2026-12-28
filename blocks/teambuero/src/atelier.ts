@@ -86,11 +86,13 @@ const holen = () => (atelier ??= baue())
 
 export function neuesModell(avatar: Avatar, fein: Feinheit = 2, nurKopf = false): Figurteile {
   const t = baueFigur(avatar, holen().material, fein, nurKopf)
-  t.armL.rotation.z = -0.05
-  t.armR.rotation.z = 0.05
+  t.armL.rotation.z = 0.05
+  t.armR.rotation.z = -0.05
+  t.unterarmL.rotation.x = t.unterarmR.rotation.x = -0.14
   if (imRollstuhl(avatar)) {
     t.leib.position.y = 0.52 - HUEFTE
-    t.beinL.rotation.x = t.beinR.rotation.x = -1.35
+    t.beinL.rotation.x = t.beinR.rotation.x = -1.42
+    t.unterbeinL.rotation.x = t.unterbeinR.rotation.x = 1.1
   }
   return t
 }

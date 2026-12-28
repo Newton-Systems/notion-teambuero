@@ -1,6 +1,5 @@
 import { Bau } from "./bau"
 import * as M from "./moebel"
-import { flaeche, type Farbe } from "./stil"
 
 /**
  * Plant das Büro: Aus den Abteilungen und ihrer Größe entstehen Flächen, dazu Räume für alle. Gebaut und
@@ -9,7 +8,7 @@ import { flaeche, type Farbe } from "./stil"
  * x läuft an der rechten Wand entlang, z an der linken. Die Ecke der beiden Wände liegt bei (0, 0).
  */
 
-export type Ortsart = "besprechung" | "sofa" | "kaffee" | "stehtisch" | "tischtennis" | "drucker" | "regal" | "pflanze" | "tafel" | "wasser" | "telefon"
+export type Ortsart = "besprechung" | "sofa" | "kaffee" | "stehtisch" | "tischtennis" | "drucker" | "regal" | "pflanze" | "tafel" | "wasser" | "telefon" | "kuehlschrank" | "spuele" | "gong" | "automat"
 
 export interface Platz {
   x: number
@@ -24,20 +23,37 @@ export interface Ort extends Platz {
   /** Plätze mit derselben Nummer gehören zusammen, zum Beispiel ein Tisch. */
   gruppe: number
 }
+/** Ein Punkt im Raum mit Höhe, etwa die Mitte einer Tischplatte. */
+export interface Punkt {
+  x: number
+  y: number
+  z: number
+}
+export interface Arbeitsplatz extends Platz {
+  /** Nummer des Bildschirms. */
+  schirm: number
+  laptop: boolean
+  /** Mitte des Tischs. */
+  mitte: Punkt
+}
+/** Feste Dinge, um die sich etwas dreht. Kleine Büros haben nicht alle. */
+export type Festes = "maschine" | "drucker" | "gong" | "tuer" | "sofatisch" | "fernseher" | "automat" | "lautsprecher"
 export interface Bereich {
   name: string
   x: number
   z: number
   b: number
   t: number
-  farbe: Farbe
-  abteilung: boolean
 }
 export interface Plan {
   b: number
   t: number
   bereiche: Bereich[]
-  tische: Map<string, Platz>
+  tische: Map<string, Arbeitsplatz>
+  fest: Partial<Record<Festes, Punkt & { blick: number; schirm: number }>>
+  /** Tischplatten der Stehtische, nach Gruppe. */
+  platten: Map<number, Punkt>
+  schirme: number
   orte: Ort[]
   hindernisse: [number, number, number, number][]
   lampen: { x: number; z: number; r: number }[]
@@ -64,7 +80,7 @@ const TISCH_T = 2.3
 
 export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollstuhl: ReadonlySet<string> = new Set()): Plan {
   const bau = new Bau()
-  const plan: Omit<Plan, "moebel"> = { b: 0, t: 0, bereiche: [], tische: new Map(), orte: [], hindernisse: [], lampen: [], wandschilder: [], uhr: 0 }
+  const plan: Omit<Plan, "moebel"> = { b: 0, t: 0, bereiche: [], tische: new Map(), fest: {}, platten: new Map(), schirme: 0, orte: [], hindernisse: [], lampen: [], wandschilder: [], uhr: 0 }
   let gruppe = 0
 
   const sperre = (x: number, z: number, b: number, t: number) => plan.hindernisse.push([x - b / 2, z - t / 2, x + b / 2, z + t / 2])
@@ -75,6 +91,7 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
     sperre(x, z, quer ? t : b, quer ? b : t)
     bau.bei(x, z, drehung, tun)
   }
+  const fest = (was: Festes, x: number, y: number, z: number, blick = 0, schirm = -1) => (plan.fest[was] ??= { x, y, z, blick, schirm })
   const pflanze = (x: number, z: number, h: number, art: number) => {
     gruppe++
     stelle(x, z, art, 0.4, 0.4, () => M.topfpflanze(bau, h, art, art % 3 === 0))
@@ -101,8 +118,8 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
         const x = cx - 1.05 + i * 1.05
         bau.bei(x, cz - 1, 0, () => M.buerostuhl(bau, "stoff"))
         bau.bei(x, cz + 1, Math.PI, () => M.buerostuhl(bau, "stoff"))
-        ort("besprechung", x, cz - 1, 0, 0.44)
-        ort("besprechung", x, cz + 1, Math.PI, 0.44)
+        ort("besprechung", x, cz - 0.95, 0, 0.37)
+        ort("besprechung", x, cz + 0.95, Math.PI, 0.37)
       }
       // Die Kopfenden bleiben ohne Stuhl: Platz für Rollstühle und für alle, die im Stehen etwas zeigen.
       ort("besprechung", cx - 2.2, cz, Math.PI / 2)
@@ -126,12 +143,13 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
       glas(x0 + 6.55, z0 + 0.1, 4.85, true)
       if (anWand) {
         plan.wandschilder.push({ text: "Besprechung", x: x0 + 5.35 })
+        fest("fernseher", cx, 1.5, 0.08, 0, plan.schirme)
         bau.bei(cx, 0, 0, () => {
           bau.kasten([0, 1.0, 0.04], [2.1, 1.15, 0.06], "schwarz", { r: 0.02 })
-          bau.kasten([0, 1.05, 0.072], [2, 1.05, 0.006], "schirm", { r: 0 })
-          for (let i = 0; i < 6; i++) bau.kasten([-0.7 + i * 0.28, 1.2, 0.078], [0.16, 0.18 + ((i * 7) % 5) * 0.12, 0.004], i % 3 ? "schirmlicht" : "akzent", { r: 0 })
+          bau.schirm([0, 1.575, 0.076], 2, 1.05, plan.schirme)
         })
       }
+      if (anWand) plan.schirme++
       gruppe++
       ort("tafel", cx - 0.9, z0 + 0.65, 0)
     },
@@ -146,12 +164,23 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
       bau.kasten([cx, 0.002, cz], [4.7, 0.018, 3.4], "teppich", { r: 0.008 })
       gruppe++
       stelle(cx - 0.2, z0 + 0.65, 0, 2.7, 0.9, () => M.sofa(bau, 2.7, "stoff"))
-      for (const d of [-0.76, 0, 0.76]) ort("sofa", cx - 0.2 + d, z0 + 0.78, 0, 0.42)
+      for (const d of [-0.76, 0, 0.76]) ort("sofa", cx - 0.2 + d, z0 + 0.78, 0, 0.34)
       stelle(x0 + 0.65, cz + 0.35, Math.PI / 2, 2, 0.9, () => M.sofa(bau, 2, "stoff", "stoffblau"))
-      for (const d of [-0.4, 0.4]) ort("sofa", x0 + 0.78, cz + 0.35 + d, Math.PI / 2, 0.42)
+      for (const d of [-0.4, 0.4]) ort("sofa", x0 + 0.78, cz + 0.35 + d, Math.PI / 2, 0.34)
       stelle(cx + 1.95, cz + 0.5, -Math.PI / 2 - 0.12, 0.95, 0.9, () => M.sofa(bau, 0.95, "akzent"))
-      ort("sofa", cx + 1.86, cz + 0.5, -Math.PI / 2, 0.42)
+      ort("sofa", cx + 1.86, cz + 0.5, -Math.PI / 2, 0.34)
       stelle(cx, cz + 0.25, 0, 1, 1, () => M.runderTisch(bau, 0.55, 0.38, "akzenthell"))
+      fest("sofatisch", cx, 0.385, cz + 0.25)
+      gruppe++
+      stelle(x0 + 5.7, z0 + 1.75, 0.45, 1, 0.4, () => M.gonggestell(bau))
+      fest("gong", x0 + 5.7, 1.38, z0 + 1.75, 0.45)
+      ort("gong", x0 + 5.05, z0 + 2.3, Math.PI * 0.72)
+      stelle(x0 + 5.05, z0 + 0.42, 0, 0.7, 0.4, () => {
+        bau.schatten(0, 0, 0.8, 0.45)
+        bau.kasten([0, 0, 0], [0.7, 0.5, 0.36], "holz", { r: 0.02 })
+        bau.kasten([0, 0.08, 0.182], [0.6, 0.34, 0.01], "holzdunkel", { r: 0 })
+      })
+      fest("lautsprecher", x0 + 5.05, 0.5, z0 + 0.42)
       stelle(x0 + 0.5, z0 + 0.5, 0, 0.35, 0.35, () => M.stehlampe(bau))
       plan.lampen.push({ x: x0 + 0.5, z: z0 + 0.5, r: 1.9 })
       pflanze(x0 + 5.75, z0 + 0.5, 1.35, 3)
@@ -168,9 +197,13 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
     baue(x0, z0, anWand) {
       gruppe++
       stelle(x0 + 2.5, z0 + 0.4, 0, 3.4, 0.72, () => M.kuechenzeile(bau, 3.4))
-      ort("kaffee", x0 + 1.2, z0 + 1.08, Math.PI)
+      ort("kaffee", x0 + 1.2, z0 + 1.02, Math.PI)
+      fest("maschine", x0 + 1.2, 0.922, z0 + 0.6)
       gruppe++
-      ort("kaffee", x0 + 3.3, z0 + 1.08, Math.PI)
+      ort("spuele", x0 + 2.5 + M.SPUELE, z0 + 1.02, Math.PI)
+      gruppe++
+      stelle(x0 + 4.65, z0 + 0.42, 0, 0.72, 0.66, () => M.kuehlschrank(bau))
+      ort("kuehlschrank", x0 + 4.65, z0 + 1.08, Math.PI)
       if (anWand) {
         plan.wandschilder.push({ text: "Küche", x: x0 + 4.85 })
         bau.bei(x0 + 2.5, 0, 0, () => {
@@ -183,9 +216,10 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
       for (const [dx, dz] of [[1.5, 3.1], [3.9, 3.3]] as const) {
         gruppe++
         stelle(x0 + dx, z0 + dz, 0, 0.8, 0.8, () => M.runderTisch(bau, 0.44, 0.92))
+        plan.platten.set(gruppe, { x: x0 + dx, y: 0.922, z: z0 + dz })
         for (let i = 0; i < 3; i++) {
           const w = (i / 3) * Math.PI * 2 + 0.6
-          ort("stehtisch", x0 + dx + Math.sin(w) * 0.78, z0 + dz + Math.cos(w) * 0.78, w + Math.PI)
+          ort("stehtisch", x0 + dx + Math.sin(w) * 0.72, z0 + dz + Math.cos(w) * 0.72, w + Math.PI)
         }
       }
       gruppe++
@@ -230,10 +264,11 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
       ort("regal", x0 + 3.1, z0 + 0.95, Math.PI)
       gruppe++
       stelle(x0 + 4.5, z0 + 0.45, 0, 0.75, 0.65, () => M.drucker(bau))
-      ort("drucker", x0 + 4.5, z0 + 1.15, Math.PI)
+      ort("drucker", x0 + 4.5, z0 + 1.05, Math.PI)
+      fest("drucker", x0 + 4.5, 0.9, z0 + 0.45)
       gruppe++
       stelle(x0 + 1.2, z0 + 2.5, 0.5, 0.9, 0.9, () => M.sofa(bau, 0.95, "stoffgruen"))
-      ort("sofa", x0 + 1.24, z0 + 2.58, 0.5, 0.42)
+      ort("sofa", x0 + 1.24, z0 + 2.58, 0.5, 0.34)
       stelle(x0 + 0.4, z0 + 2.1, 0, 0.35, 0.35, () => M.stehlampe(bau))
       plan.lampen.push({ x: x0 + 0.4, z: z0 + 2.1, r: 1.7 })
       if (anWand) plan.wandschilder.push({ text: "Bibliothek", x: x0 + 4.4 })
@@ -252,17 +287,21 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
       b,
       t,
       baue(x0, z0) {
-        const f = flaeche(nummer)
-        bau.kasten([x0 + b / 2, 0.002, z0 + t / 2], [b, 0.02, t], f, { r: 0.009 })
-        plan.bereiche.push({ name: a.name, x: x0, z: z0, b, t, farbe: f, abteilung: true })
+        plan.bereiche.push({ name: a.name, x: x0, z: z0, b, t })
         for (let i = 0; i < spalten * reihen; i++) {
           const x = x0 + 0.35 + (i % spalten) * TISCH_B + TISCH_B / 2 - 0.1
           const z = z0 + 0.62 + Math.floor(i / spalten) * TISCH_T
           const person = a.leute[i]
           const art = nummer * 5 + i * 3 + a.name.length
-          stelle(x, z + 0.68, 0, 1.55, 0.74, () => M.schreibtisch(bau, art, !person))
-          if (!person || !imRollstuhl.has(person)) bau.bei(x, z - (person ? 0 : -0.25), 0, () => M.buerostuhl(bau, person ? "#5d6470" : "#c3b9ac"))
-          if (person) plan.tische.set(person, { x, z: z + 0.03, blick: 0, sitz: 0.44 })
+          const cz = z + 0.4
+          const nr = person ? plan.schirme++ : -1
+          const laptop = art % 3 !== 0
+          // Einige sitzen andersherum: So sieht man auch, was auf den Bildschirmen passiert.
+          const dreh = nr % 4 === 3 && !laptop ? Math.PI : 0
+          const v = dreh ? -1 : 1
+          stelle(x, cz + v * 0.28, dreh, 1.55, 0.74, () => M.schreibtisch(bau, art, nr, laptop))
+          if (!person || !imRollstuhl.has(person)) bau.bei(x, cz - v * (person ? 0.3 : 0.12), dreh, () => M.buerostuhl(bau, person ? "#5d6470" : "#c3b9ac"))
+          if (person) plan.tische.set(person, { x, z: cz - v * 0.28, blick: dreh, sitz: 0.37, schirm: nr, laptop, mitte: { x, y: 0.716, z: cz + v * 0.28 } })
           if (i % 3 === 0 && i % spalten < spalten - 1) pflanze(x + TISCH_B / 2, z + 0.72, 0.95, art)
         }
       },
@@ -313,8 +352,9 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
         })
         break
       case 1:
-        stelle(x, mitte - 0.9, 0, 0.8, 0.75, () => M.spielautomat(bau))
-        ort("tafel", x, mitte - 0.15, Math.PI)
+        stelle(x, mitte - 0.9, 0, 0.8, 0.75, () => M.spielautomat(bau, plan.schirme))
+        fest("automat", x, 1.1, mitte - 0.9, 0, plan.schirme++)
+        ort("automat", x, mitte - 0.2, Math.PI)
         if (tief > 4) for (const d of [-0.5, 0.45]) stelle(x + d, mitte + 1.2 + d * 0.4, 0, 0.7, 0.7, () => M.sitzsack(bau, d < 0 ? "stoffblau" : "buch4"))
         break
       case 2:
@@ -343,6 +383,7 @@ export function planeBuero(abteilungen: Abteilung[], hochkant: boolean, imRollst
 
   const tuerbei = t - 1.5
   bau.bei(0, tuerbei, Math.PI / 2, () => M.tuer(bau))
+  fest("tuer", 0.95, 0, tuerbei, Math.PI / 2)
   let nr = 0
   for (let z = 1.6; z < tuerbei - 1.4; z += 2.5) {
     const n = nr++
@@ -479,6 +520,11 @@ export class Wegenetz {
       if (!this.zu[c]) return this.punkt(c)
     }
     return { x: 1, z: 1 }
+  }
+
+  begehbar(x: number, z: number) {
+    const [i, j] = [Math.floor(x / ZELLE), Math.floor(z / ZELLE)]
+    return i >= 0 && j >= 0 && i < this.nx && j < this.nz && !this.zu[j * this.nx + i]
   }
 
   private punkt = (c: number) => ({ x: ((c % this.nx) + 0.5) * ZELLE, z: (Math.floor(c / this.nx) + 0.5) * ZELLE })
